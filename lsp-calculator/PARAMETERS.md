@@ -2,7 +2,7 @@
 
 This page provides a list of Land Surface Parameters (LSPs) calculated by the `Land Surface Parameters Calculator` tool, along with detailed descriptions of each parameter's characteristics and equations.
 
-All presented LSPs are local characteristics that can be defined (using differential geometry) in an infinitely small neighborhood of a given point. Most of them are functions of directional derivatives (changes) of elevation (zero-order characteristics) along the slope line and the contour line. LSPs are categorized into subsets based on the maximum order of derivatives used for their calculation. We denote the partial derivatives of the elevation z as follows $z_x = \frac{\partial z}{\partial x}$, $z_y = \frac{\partial z}{\partial y}$, $z_{xx} =\frac{\partial^2 z}{\partial x^2}$, $z_{xy} =\frac{\partial^2 z}{\partial x \partial y}$, $z_{yy} =\frac{\partial^2 z}{\partial x^2}$, $z_{xxx} =\frac{\partial^3 z}{\partial x^3}$, $z_{xxy} =\frac{\partial^3 z}{\partial x^2 \partial y}$, $z_{xyy} =\frac{\partial^3 z}{\partial x \partial y^2}$, $z_{yyy} =\frac{\partial^3 z}{\partial y^3}$.
+All presented LSPs are local characteristics that can be defined (using differential geometry) in an infinitely small neighborhood of a given point. Most of them are functions of directional derivatives (changes) of elevation (zero-order characteristics) along the slope line and the contour line. LSPs are categorized into subsets based on the maximum order of derivatives used for their calculation. We denote the partial derivatives of the elevation z as follows $z_x = \frac{\partial z}{\partial x}$, $z_y = \frac{\partial z}{\partial y}$, $z_{xx} =\frac{\partial^2 z}{\partial x^2}$, $z_{xy} =\frac{\partial^2 z}{\partial x \partial y}$, $z_{yy} =\frac{\partial^2 z}{\partial y^2}$, $z_{xxx} =\frac{\partial^3 z}{\partial x^3}$, $z_{xxy} =\frac{\partial^3 z}{\partial x^2 \partial y}$, $z_{xyy} =\frac{\partial^3 z}{\partial x \partial y^2}$, $z_{yyy} =\frac{\partial^3 z}{\partial y^3}$.
 
 
 ## First-Order Parameters
@@ -67,7 +67,7 @@ Divergence of slope lines multiplied by sine of slope. Expression of the energy 
 
 ### Contour torsion – _𝜏<sub>c</sub>_
 
-Change of slope in direction of contour line. Total measure of gravity discordant curvature contained in principal curvatures (_k<sub>max</sub>_ and _k<sub>min</sub>_) but not in gravity principal curvatures (_k<sub>n</sub>_)_<sub>s</sub>_ and (_k<sub>n</sub>_)_<sub>t</sub>_. 
+Change of slope in direction of contour line. Total measure of gravity discordant curvature contained in principal curvatures (_k<sub>max</sub>_ and _k<sub>min</sub>_) but not in gravity principal curvatures (_k<sub>n</sub>_)_<sub>s</sub>_ and (_k<sub>n</sub>_)_<sub>c</sub>_. 
 
 ```math
 𝜏_c = \frac{z_x z_y (z_{xx} - z_{yy}) - z_{xy} (z_x^2 - z_y^2)}{(z_x^2 + z_y^2) \ (1 + z_x^2 + z_y^2)}
@@ -209,12 +209,12 @@ Mean of all normal curvatures. Measure of diffusion energy (potential local ener
 k_{\text{mean}} = \frac{(k_n)_s + (k_n)_c}{2} = \frac{k_{\text{max}} + k_{\text{min}}}{2}
 ```
 
-### Casorati curvature  - _k<sub>c</sub>_
+### Casorati curvature  - _k<sub>C</sub>_
 
 Measure of general curvedness of a surface, regardless of the sign of curvature (general nonlinearity) and integral expression of energies of all curvatures.
 
 ```math
-k_c = \sqrt{\frac{k_{\text{max}}^2 + k_{\text{min}}^2}{2}}
+k_C = \sqrt{\frac{k_{\text{max}}^2 + k_{\text{min}}^2}{2}}
 ```
 
 ## Third-Order Parameters
