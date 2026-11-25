@@ -2,7 +2,7 @@
 
 An interactive, browser-based tool for understanding land-surface curvatures at a single point of a sloping surface: what they mean geometrically and how they are related.
 
-**Open the tool: [URL]**
+**Open the tool: [https://xiceph.github.io/physical-geomorphometry-tools/curvature-explorer/](https://xiceph.github.io/physical-geomorphometry-tools/curvature-explorer/)**
 
 It is a single self-contained HTML file (`index.html`). There is nothing to install and no data to upload.
 
@@ -11,9 +11,9 @@ It is a single self-contained HTML file (`index.html`). There is nothing to inst
 Four linked views of the same point. A single direction can be followed through all of them.
 
 - **Surface patch** with a normal section at angle _α_, the principal directions (_k<sub>max</sub>_, _k<sub>min</sub>_), the slope line _s_, the contour _c_ and the normal _n_. The slope _S_ and the angle _θ_ are marked by arcs.
-- **Mohr circle** of normal curvature and geodesic torsion, with optional layers: projections of _S_ and _C_, _k<sub>d</sub>_, _k<sub>u</sub>_ and 2_θ_, _k<sub>he</sub>_ and _k<sub>ve</sub>_, the share of convex directions, _K_, _K<sub>a</sub>_ and _K<sub>r</sub>_ as areas, the Pythagorean readings _K_ = _K<sub>a</sub>_ − _K<sub>r</sub>_ and _k<sub>u</sub>_² = _k<sub>d</sub>_² + _𝜏<sub>c</sub>_², the Casorati curvature _k<sub>C</sub>_ with the shape index, and the pole.
+- **Mohr circle** of normal curvature and geodesic torsion, with optional layers: projections of _S_ and _C_, _k<sub>d</sub>_, _k<sub>u</sub>_ and 2*θ*, _k<sub>he</sub>_ and _k<sub>ve</sub>_, the share of convex directions, _K_, _K<sub>a</sub>_ and _K<sub>r</sub>_ as areas, the Pythagorean readings _K_ = _K<sub>a</sub>_ − _K<sub>r</sub>_ and _k<sub>u</sub>_<sup>2</sup> = _k<sub>d</sub>_<sup>2</sup> + _𝜏<sub>c</sub>_<sup>2</sup>, the Casorati curvature _k<sub>C</sub>_ with the shape index, and the pole.
 - **Dupin indicatrix** (tangent plane seen from above, slope line pointing down) with the asymptotic directions.
-- **Graph of normal curvature _k_(_α_)** with _k<sub>max</sub>_, _k<sub>min</sub>_, _k<sub>u</sub>_, the convex directions and the tangent of slope 2_𝜏<sub>c</sub>_.
+- **Graph of normal curvature _k_(_α_)** with _k<sub>max</sub>_, _k<sub>min</sub>_, _k<sub>u</sub>_, the convex directions and the tangent of slope 2*𝜏<sub>c</sub>*.
 
 The values of the curvatures are shown alongside, grouped and named as in the [LSP Calculator parameter list](../lsp-calculator/PARAMETERS.md). Each panel has an *Interpretation* section that explains what the current picture says.
 
@@ -23,7 +23,7 @@ Set _k<sub>max</sub>_ and _k<sub>min</sub>_ (principal curvatures), the slope _S
 
 ## Conventions
 
-Positive curvature is convex. Angles _θ_ and _α_ are measured from the direction of _k<sub>max</sub>_. The contour torsion is _𝜏<sub>c</sub>_ = −_k<sub>u</sub>_ · sin 2_θ_, in agreement with the [LSP Calculator](../lsp-calculator/). The _𝜏_ axis of the Mohr circle points downward, so that the pole construction has the same orientation as the tangent plane seen from above and the Dupin indicatrix. Details are in the *About* section of the tool.
+Positive curvature is convex. Angles _θ_ and _α_ are measured from the direction of _k<sub>max</sub>_. The contour torsion is _𝜏<sub>c</sub>_ = −_k<sub>u</sub>_ · sin 2*θ*, in agreement with the [LSP Calculator](../lsp-calculator/). The _𝜏_ axis of the Mohr circle points downward, so that the pole construction has the same orientation as the tangent plane seen from above and the Dupin indicatrix. Details are in the *About* section of the tool.
 
 ## Relation to the LSP Calculator
 
@@ -35,7 +35,7 @@ Download `index.html` and open it in a web browser.
 
 ## How to cite
 
-Feciskanin, R. (2026): Land-surface curvature explorer (interactive tool). Zenodo. DOI: [DOI]
+Feciskanin, R. (2026): Land-surface curvature explorer (interactive tool). Zenodo. DOI: [10.5281/zenodo.24526774](https://doi.org/10.5281/zenodo.24526774)
 
 ## Sources
 
