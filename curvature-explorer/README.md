@@ -35,7 +35,7 @@ Download `index.html` and open it in a web browser.
 
 ## How to cite
 
-Feciskanin, R. (2026): Land-surface curvature explorer (interactive tool). Physical Geomorphometry Tools. DOI: [DOI]
+Feciskanin, R. (2026): Land-surface curvature explorer (interactive tool). Zenodo. DOI: [DOI]
 
 ## Sources
 
