@@ -47,7 +47,7 @@ Local second-order geomorphometric characteristics are defined by both the first
 
 ![LSC](https://github.com/user-attachments/assets/25041a4d-9608-42dc-90a1-b679080c241e)
 
-
+**Interactive explanation.** The geometric meaning of the curvatures and the relations between them (normal section, Mohr circle, Dupin indicatrix, gravity-specific curvatures) can be explored in the [Land-surface curvature explorer](https://xiceph.github.io/physical-geomorphometry-tools/curvature-explorer/), which uses the notation and grouping of this list ([description](../curvature-explorer/)).
 
 ### Normal slope line (profile) curvature – (_k<sub>n</sub>_)_<sub>s</sub>_
 

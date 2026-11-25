@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land-surface curvature explorer: normal sections and the Mohr circle</title>
+<style>
+:root{--bg:#fbfbf9;--fg:#1c1c1a;--fg2:#44433f;--muted:#8d8b83;--border:#d6d4cc;--panel:#efeee9;--s:#2f7fd0;--c:#dc7432;--a:#7b4fd6;--tw:#17a06a;--co:#a8579a;--p:#b7860b;--r:18px;--pr-f:#e6f2ff;--pr-b:#c3ddf9;--pl-f:#ffefe6;--pl-b:#f8d5c2;--tw-f:#e6fff2;--tw-b:#c2f8dd;--co-f:#fff7fe;--co-b:#d8cad8;--in-f:#f2feff;--in-b:#c9d8da;--pc-f:#ededed;--pc-b:#dfdfdf;--trio:#b4b3ae;--al-f:#f1ecfc;--al-b:#d6c8f5;--math:"STIX Two Math","Cambria Math",Cambria,"Latin Modern Math","Times New Roman",serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1d1b;--fg:#ecebe6;--fg2:#b7b5ad;--muted:#7d7b74;--border:#45443f;--panel:#2a2a27;--s:#6aa9ea;--c:#f0a067;--a:#b49cf2;--tw:#4cc39b;--co:#d99acb;--p:#e0b13c;--pr-f:color-mix(in srgb,#5b9be0 26%,#1d1d1b);--pr-b:color-mix(in srgb,#5b9be0 60%,#1d1d1b);--pl-f:color-mix(in srgb,#e8955a 26%,#1d1d1b);--pl-b:color-mix(in srgb,#e8955a 60%,#1d1d1b);--tw-f:color-mix(in srgb,#3fbf8a 26%,#1d1d1b);--tw-b:color-mix(in srgb,#3fbf8a 60%,#1d1d1b);--co-f:color-mix(in srgb,#c27ab5 26%,#1d1d1b);--co-b:color-mix(in srgb,#c27ab5 60%,#1d1d1b);--in-f:color-mix(in srgb,#5fb3c2 26%,#1d1d1b);--in-b:color-mix(in srgb,#5fb3c2 60%,#1d1d1b);--pc-f:#33332f;--pc-b:#5a5954;--trio:#5c5b56;--al-f:color-mix(in srgb,#9b7ff0 28%,#1d1d1b);--al-b:color-mix(in srgb,#9b7ff0 62%,#1d1d1b);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:2560px;margin:0 auto;padding:24px 24px 48px}
+h1{font-size:26px;font-weight:650;letter-spacing:-0.015em;line-height:1.2;margin:0 0 8px}
+.lead{color:var(--fg2);margin:0 0 20px;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.layout{display:grid;gap:8px 40px}
+.col1,.cA,.cB{display:contents}
+.w1,.w2,.w3{display:none}
+.controls{order:1}.view{order:2}.mohr{order:3}.dupin{order:4}.graph{order:5}.tiles{order:6}
+@media (max-width:999px){.view,.graph,.mohr,.dupin,.tiles{margin-top:28px}}
+@media (min-width:1000px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"controls controls" "cA cB" "tiles tiles";align-items:start}
+.cA,.cB{display:flex;flex-direction:column;min-width:0}.cA{grid-area:cA}.cB{grid-area:cB}
+.layout .controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:4px 0 10px;border-bottom:1px solid var(--border);grid-template-columns:repeat(5,minmax(0,1fr));column-gap:44px;row-gap:0;margin-bottom:8px}
+.layout .controls .row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}
+.layout .controls .row label{grid-column:1/-1;padding:0;font-size:13px;line-height:1.25;margin-bottom:-2px}
+.dupin{grid-area:dupin;margin-top:24px}
+.tiles-up{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:center;margin:16px 0 8px}.tiles-up .trio{grid-column:span 3;display:grid;grid-template-columns:subgrid;margin:0 -6px}.tiles-up .trio #vals0,.tiles-up #vals{display:contents}
+#vals2{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.controls{grid-area:controls}.graph{grid-area:graph;margin-top:24px}.view{grid-area:view;align-self:stretch;display:block}.mohr{grid-area:mohr;margin-top:0}.tiles{grid-area:tiles;margin-top:16px}}
+.row{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:14px;color:var(--fg2)}
+.controls{display:grid;grid-template-columns:max-content minmax(80px,1fr) auto;column-gap:6px;row-gap:6px;align-items:center}
+.controls .row{display:contents}
+.controls .row label{padding-right:6px}
+.row input{width:100%;accent-color:var(--fg2);margin:0}
+#slv,#m_slv{min-width:2.9ch!important}#thv,#alv,#m_thv,#m_alv{min-width:3.9ch!important}
+.row > span{min-width:4.4ch;text-align:right;color:var(--fg);font-weight:600;font-variant-numeric:tabular-nums}
+.toggles{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--fg2);margin:4px 0 8px}
+.toggles label{display:flex;align-items:center;gap:5px;cursor:pointer}
+svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+svg text{font-size:12px;fill:var(--fg2);user-select:none;-webkit-user-select:none;pointer-events:none}
+#s3{cursor:grab;touch-action:none}
+#s3.drag{cursor:grabbing}
+h2{font-size:17px;font-weight:600;letter-spacing:-0.01em;line-height:1.3;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.m{background:var(--panel);border-radius:999px;padding:4px 10px;cursor:help;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sym{white-space:nowrap}
+.m{border:1px solid transparent}
+.m[data-g="pr"]{background:var(--pr-f);border-color:var(--pr-b)}.m[data-g="pl"]{background:var(--pl-f);border-color:var(--pl-b)}.m[data-g="tw"]{background:var(--tw-f);border-color:var(--tw-b)}
+.m[data-g="co"]{background:var(--co-f);border-color:var(--co-b)}.m[data-g="in"]{background:var(--in-f);border-color:var(--in-b)}.m[data-g="pc"]{background:var(--pc-f);border-color:var(--pc-b)}.m[data-g="al"]{background:var(--al-f);border-color:var(--al-b)}
+.trio{position:relative;border:2px solid var(--trio);border-radius:999px;padding:4px;margin:16px -6px 8px;min-width:0}
+.trio-l{position:absolute;top:-2px;left:26px;transform:translateY(-50%);background:var(--bg);padding:0 6px;font-size:12px;line-height:1;font-weight:600;color:var(--fg2)}
+.trio .grid{margin:0}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sym sub,.m .l sub{font-size:.72em;line-height:0;font-style:normal}
+.m:focus-visible{outline:2px solid var(--fg2);outline-offset:2px}
+.m .l{font-size:14px;line-height:1.3;color:var(--fg2);white-space:nowrap}
+.m .n{font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cap{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 0}
+.note{font-size:14px;color:var(--fg2);margin:8px 0 0}
+#tip{position:fixed;z-index:10;max-width:320px;background:var(--fg);color:var(--bg);font-size:13px;line-height:1.5;padding:10px 14px;border-radius:var(--r);pointer-events:none;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip b{font-weight:600}
+#tip .en{opacity:.72}
+#tip .r{margin-top:5px}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+
+.mini{position:fixed;top:0;left:0;right:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border);padding:6px 24px 8px;padding-top:calc(6px + env(safe-area-inset-top,0px));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px 18px;transform:translateY(-110%);transition:transform .18s ease;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.mini.on{transform:none}
+.mini .mr{display:flex;flex-direction:column;min-width:0}
+.mini label{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--fg2);white-space:nowrap}
+.mini label b{font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums;min-width:4.4ch;text-align:right}
+.mini input{width:100%;margin:0;accent-color:var(--fg2)}
+@media (max-width:760px){.mini{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:12px;padding-right:12px;gap:2px 12px}}
+@media (max-width:420px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.mini{transition:none}}
+@media (min-width:1400px){
+.cA,.cB{display:contents}
+.layout{grid-template-columns:minmax(0,35fr) minmax(0,35fr) minmax(0,30fr);grid-template-areas:"controls controls controls" "w1 w2 w3";gap:0 32px}
+.w1,.w2,.w3{display:flex!important;flex-direction:column;min-width:0}.w1{grid-area:w1}.w2{grid-area:w2}.w3{grid-area:w3}
+.view{align-self:stretch;display:block}
+.mohr{grid-area:mohr;margin-top:0}
+.dupin{grid-area:dupin;margin-top:0}
+.graph{grid-area:graph;margin-top:24px}
+.tiles{margin-top:24px;align-self:stretch}
+.tiles-up{display:block;margin:0}.tiles-up .trio{display:block;width:auto;margin:16px -6px 8px}.tiles-up .trio #vals0,.tiles-up #vals{display:grid}.tiles-up #vals{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+#vals2{grid-template-columns:repeat(3,minmax(0,1fr))}
+.layout .controls{column-gap:52px}
+}
+.vwrap{display:flex;flex-direction:column;width:100%;justify-content:center}
+.interp{margin-top:10px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+.interp[open] summary{border-bottom:1px solid var(--border)}
+.interp summary:focus-visible{outline:none}
+.interp:has(summary:focus-visible){outline:2px solid var(--fg2);outline-offset:2px}
+.hint{margin:-4px 0 0;font-size:13px;color:var(--muted)}
+.interp summary{background:var(--panel);cursor:pointer;padding:6px 16px;line-height:1.6;font-size:14px;font-weight:500;color:var(--fg);user-select:none}
+.ib{padding:8px 16px 12px}
+.ab,.about>h2{max-width:880px;margin-left:auto;margin-right:auto}
+.ab h3{font-size:14px;font-weight:600;color:var(--fg);margin:16px 0 4px}
+.ab .ref{margin:3px 0;padding-left:1.5em;text-indent:-1.5em}
+.ab a{color:var(--s);text-decoration:none;overflow-wrap:anywhere}.ab a:hover{text-decoration:underline}
+.ib,.ab{font-size:14px;line-height:1.6;color:var(--fg2)}
+.ib p,.ab p{margin:5px 0}
+.ib b,.ab b{color:var(--fg);font-weight:600}
+.ib .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.ib .badge{display:inline-block;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--panel);color:var(--fg);margin:2px 6px 2px 0}
+.about{margin-top:36px;padding-top:20px;border-top:1px solid var(--border)}
+.itog{font:inherit;font-size:14px;font-weight:500;line-height:1.3;min-height:36px;min-width:12.5em;text-align:center;padding:7px 18px;border:1px solid var(--border);border-radius:var(--r);background:var(--panel);color:var(--fg);cursor:pointer;transition:background .15s,color .15s}
+.itog:hover{border-color:var(--fg2)}
+.itog:focus-visible{outline:2px solid var(--fg2);outline-offset:2px}
+.mini .itog{margin:0;align-self:center;justify-self:start;min-height:30px;min-width:12.5em;padding:4px 14px;font-size:13px}
+.foot{margin-top:24px;padding:14px 0 30px;border-top:1px solid var(--border);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<div class="mini" id="mini" role="region" aria-label="Compact controls"></div>
+<h1>Land-surface curvature explorer</h1>
+<p class="lead"><span>Normal sections, the Mohr circle and gravity-specific curvatures at a point of a sloping surface.</span></p>
+<div class="layout">
+<section class="controls">
+<div class="row"><label for="k1"><span class="sym"><i>k</i><sub>max</sub></span></label><input type="range" id="k1" min="-1" max="1" step="0.05" value="0.6"><span id="k1v"></span></div>
+<div class="row"><label for="k2"><span class="sym"><i>k</i><sub>min</sub></span></label><input type="range" id="k2" min="-1" max="1" step="0.05" value="-0.4"><span id="k2v"></span></div>
+<div class="row"><label for="sl">Slope <span class="sym"><i>S</i></span></label><input type="range" id="sl" min="0" max="70" step="1" value="25"><span id="slv"></span></div>
+<div class="row"><label for="th">Slope line angle <span class="sym"><i>θ</i></span> (from <span class="sym"><i>k</i><sub>max</sub></span>)</label><input type="range" id="th" min="0" max="180" step="1" value="25"><span id="thv"></span></div>
+<div class="row"><label for="al">Section angle <span class="sym"><i>α</i></span> (from <span class="sym"><i>k</i><sub>max</sub></span>)</label><input type="range" id="al" min="0" max="180" step="1" value="60"><span id="alv"></span></div>
+</section>
+<div class="w1"></div><div class="w2"></div><div class="w3"></div>
+<div class="cA">
+<section class="view"><div class="vwrap">
+<h2>Surface patch</h2>
+<p class="hint">Drag the view to rotate it.</p>
+<svg viewBox="0 0 680 600" id="s3" role="img" aria-label="Sloping surface patch with the plane of a normal section">
+<path id="hor" fill="none" stroke="var(--border)" stroke-dasharray="4 4" stroke-width="0.8"/>
+<g id="surf"></g>
+<path id="plane" fill="var(--a)" fill-opacity="0.05" stroke="var(--a)" stroke-opacity="0.35" stroke-width="0.5"/>
+<path id="secS" fill="none" stroke="var(--s)" stroke-width="1.6" stroke-opacity="0.7"/>
+<path id="secC" fill="none" stroke="var(--c)" stroke-width="1.6" stroke-opacity="0.7"/>
+<path id="sec" fill="none" stroke="var(--a)" stroke-width="3"/>
+<g id="dirs"></g>
+</svg>
+<details class="interp" id="iView"><summary>Interpretation</summary><div class="ib"></div></details>
+</div></section>
+<section class="dupin">
+<h2>Dupin indicatrix</h2>
+<p class="hint">Tangent plane seen from above, slope line pointing down.</p>
+<svg viewBox="0 47.6 680 584.8" id="sd" role="img" aria-label="Dupin indicatrix in the tangent plane">
+<defs><clipPath id="dclip"><rect x="30.6" y="78.2" width="618.8" height="523.6" rx="14"/></clipPath></defs>
+<g clip-path="url(#dclip)"><g id="dax"></g><g id="dind"></g><g id="ddir"></g></g>
+</svg>
+<details class="interp" id="iDupin"><summary>Interpretation</summary><div class="ib"></div></details>
+</section>
+</div>
+<div class="cB">
+<section class="mohr">
+<h2>Mohr circle</h2>
+<div class="toggles">
+<label><input type="checkbox" id="tPr" checked> projections of S and C</label>
+<label><input type="checkbox" id="tKd" checked> kd, ku, 2θ</label>
+<label><input type="checkbox" id="tEx" checked> khe, kve</label>
+<label><input type="checkbox" id="tPp" checked> share of convex directions</label>
+<label><input type="checkbox" id="tK"> K as area</label>
+<label><input type="checkbox" id="tKa"> Ka as area</label>
+<label><input type="checkbox" id="tKr"> Kr as area</label>
+<label><input type="checkbox" id="tPy"> K = Ka − Kr (Pythagoras)</label>
+<label><input type="checkbox" id="tKu"> ku² = kd² + τc²</label>
+<label><input type="checkbox" id="tKc"> Casorati kc and shape index</label>
+<label><input type="checkbox" id="tPo"> pole (mirror of S)</label>
+</div>
+<svg viewBox="0 0 680 520" role="img" aria-label="Mohr circle with projections and derived curvatures">
+<g id="mgrid"></g>
+<g id="mpp"></g>
+<circle id="mc" fill="none" stroke="var(--fg)" stroke-width="1.4"/>
+<g id="mpr"></g>
+<line id="md" stroke="var(--fg2)" stroke-width="1.2"/>
+<g id="mkd"></g>
+<g id="mex"></g>
+<g id="mK"></g>
+<g id="mpts"></g>
+</svg>
+<details class="interp" id="iMohr"><summary>Interpretation</summary><div class="ib"></div></details>
+</section>
+<section class="graph">
+<h2>Normal curvature by direction</h2>
+<svg viewBox="0 0 680 344" id="sg" role="img" aria-label="Normal curvature as a function of section direction">
+<g id="gstatic"></g>
+<line id="gmean" x1="60" x2="650" stroke="var(--muted)" stroke-dasharray="4 3" stroke-width="1"/>
+<text id="gmeanl" x="66">kmean</text>
+<g id="gann0"></g>
+<path id="gk" fill="none" stroke="var(--fg)" stroke-width="1.6"/>
+<g id="gann"></g>
+<g id="gpts"></g>
+</svg>
+<details class="interp" id="iGraph"><summary>Interpretation</summary><div class="ib"></div></details>
+</section>
+</div>
+<section class="tiles">
+<h2>Values</h2>
+<p class="cap" style="margin-top:0">Surface curvatures (independent of slope)</p>
+<div class="tiles-up"><div class="trio"><span class="trio-l">Basic trio</span><div class="grid g3" id="vals0"></div></div>
+<div class="grid g3" id="vals"></div></div>
+<p class="cap">Map-projected and energy quantities (depend on slope)</p>
+<div class="grid g3" id="vals2"></div>
+<details class="interp" id="iTiles"><summary>Interpretation</summary><div class="ib"></div></details>
+</section>
+</div>
+
+<section class="about"><h2>About this tool</h2><div class="ab">
+<p>This tool shows the curvature of a land surface at one point in four linked views: the surface patch with a normal section at angle α, the Mohr circle, the Dupin indicatrix and the graph of the normal curvature k(α). All of them display the same two quantities, normal curvature and geodesic torsion, as functions of direction, so changing a direction moves a matching element in every view. The Mohr circle is the central diagram: it also expresses the gravity-specific curvatures (slope line, contour, accumulation, ring) as simple geometric quantities.</p>
+<p><b>Conventions.</b> Positive curvature = convex. Angles θ (slope line) and α (section) are measured from the direction of kmax. The τ axis is drawn downward (as is common for shear stress in Mohr diagrams), so that the pole construction has the same orientation as the tangent plane seen from above (slope line down, contour to the right) and the Dupin indicatrix.</p>
+<p><b>Known and new.</b> The circle diagram for normal curvature and geodesic torsion is known (Nutbourne 1986; Lisle &amp; Robinson 1995). What is specific here is its tie to the gravity-specific directions, the slope line and the contour, and the resulting geometric readings of the gravity-specific curvatures.</p>
+<details class="interp" id="aTheory"><summary>Geometry: one circle behind all four views</summary><div class="ib">
+<p><b>Graph and circle.</b> For a direction at angle α from kmax, the normal curvature is k(α) = kmean + ku cos 2α and the geodesic torsion is τ(α) = −ku sin 2α. As α runs through 180°, the pair (k, τ) traces the Mohr circle with centre (kmean, 0) and radius ku; the direction α is the point at angle 2α. The graph k(α) is the projection of this circle onto the k axis, unrolled in α. Its slope is dk/dα = 2τ, so the tangent drawn at s shows 2τc directly. The principal directions (τ = 0) are the extremes of the graph and the intersections of the circle with the k axis.</p>
+<p><b>Dupin indicatrix.</b> Its radius in direction α is 1/√|k(α)|: an ellipse for K &gt; 0, a pair of conjugate hyperbolas for K &lt; 0 and a pair of parallel lines for K = 0. The asymptotic directions (k = 0) are the zeros of the graph, the points where the circle crosses the τ axis, and the asymptotes of the hyperbolas. There are two of them for K &lt; 0 and one for K = 0.</p>
+<p><b>Gravity-specific curvatures.</b> The slope line S and the contour C (the gravity principal directions) are perpendicular, so they are the ends of one diameter of the circle (half a period apart on the graph): (kn)s + (kn)c = 2 kmean and the torsions are +τc and −τc. With kd = ku cos 2θ and τc = −ku sin 2θ, the right triangle formed by the centre, the projection of S and S gives ku² = kd² + τc². Ka = (kn)s · (kn)c = kmean² − kd² is the power of the origin with respect to the concentric circle of radius |kd|, K = kmean² − ku² is its power with respect to the Mohr circle, and Kr = τc² = ku² − kd² is the difference of the two squared radii (the annulus area divided by π). Hence K = Ka − Kr.</p>
+<p><b>Shape descriptors.</b> The point (kmean, ku) is the top of the circle. Its distance from the origin is the Casorati curvature kc, and its angle ψ from the τ axis gives the shape index (2/π)ψ.</p>
+<p><b>Scope.</b> Curvatures are local properties of a surface at a point. When they are computed from a DEM, their values depend on the scale and on the estimation method (window size, fitted polynomial). The tool works with the values at a single point set by the sliders.</p>
+</div></details>
+<details class="interp" id="aNot"><summary>Reading the symbols and signs</summary><div class="ib">
+<p><b>Units and signs.</b> Curvatures in 1/m, torsion in rad/m (dimensionally equal). Points on the Mohr circle are (kn, τ) = (kmean + ku cos 2φ, −ku sin 2φ) for a direction φ (geodesic torsion); with this sign τc agrees with the formula used by the <a href="https://github.com/xiceph/physical-geomorphometry-tools/tree/main/lsp-calculator">LSP Calculator</a>. Other authors use the opposite sign.</p>
+<p><b>Notation and definitions</b> follow Minár, Evans &amp; Jenčo (2020) and the <a href="https://github.com/xiceph/physical-geomorphometry-tools/blob/main/lsp-calculator/PARAMETERS.md">LSP Calculator parameter list</a>: (kn)s normal slope line (profile) curvature, (kn)c normal contour (tangential) curvature, τc contour torsion (the basic trio; (kn)s and (kn)c are the gravity principal curvatures, τc the gravity discordant one); kmean mean, kd difference and ku unsphericity curvature; Ka total accumulation and Kr total ring curvature; khe, kve horizontal and vertical excess curvature; kmax, kmin maximal and minimal curvature; kc Casorati curvature. In formulas: kmean = [(kn)s + (kn)c] / 2 = (kmax + kmin) / 2, ku = (kmax − kmin) / 2, kd = [(kn)s − (kn)c] / 2, Ka = (kn)s · (kn)c, Kr = τc² = ku² − kd² = khe · kve, K = kmax · kmin = kmean² − ku² = Ka − Kr.</p>
+</div></details>
+<details class="interp" id="aSrc"><summary>Provenance: what is known, what is new</summary><div class="ib">
+<p><b>Origin of the constructions.</b> Circle diagram: Nutbourne (1986), Nutbourne &amp; Martin (1988); in structural geology Lisle &amp; Robinson (1995), who also describe the classification by the position of the circle, |K| as the square of a segment from the origin, and the pole. Dupin indicatrix: Dupin (1813); its relation to contour patterns is discussed by Lisle &amp; Robinson (1995). Shape index and curvedness: Koenderink &amp; van Doorn (1992). Troeh types (combinations of convex, linear and concave slope-line and contour curvature): Troeh (1965).</p>
+<p><b>Specific contributions.</b> With S and C as the ends of one diameter (kd, τc and ku are its coordinates and radius), the circle yields geometric readings of Ka (power of the origin with respect to a concentric circle), Kr (annulus; τc² = khe · kve), K = Ka − Kr (Pythagoras), the excess curvatures, Gauss/Troeh types and dominance, and the shape index as the angle of the point (kmean, ku) of the circle. The circle is displayed together with the surface patch, the graph k(α) and the Dupin indicatrix, so that the same direction can be followed in all views.</p>
+<h3>References</h3>
+<p class="ref">Dupin, C. (1813): Développements de géométrie. Courcier, Paris.</p>
+<p class="ref">Koenderink, J.J., van Doorn, A.J. (1992): Surface shape and curvature scales. Image and Vision Computing 10(8), 557–564. <a href="https://doi.org/10.1016/0262-8856(92)90076-F">doi:10.1016/0262-8856(92)90076-F</a></p>
+<p class="ref">Lisle, R.J., Robinson, J.M. (1995): The Mohr circle for curvature and its application to fold description. Journal of Structural Geology 17(5), 739–750. <a href="https://doi.org/10.1016/0191-8141(94)00089-I">doi:10.1016/0191-8141(94)00089-I</a></p>
+<p class="ref">Minár, J., Evans, I.S., Jenčo, M. (2020): A comprehensive system of definitions of land surface (topographic) curvatures, with implications for their application in geoscience modelling and prediction. Earth-Science Reviews 211, 103414. <a href="https://doi.org/10.1016/j.earscirev.2020.103414">doi:10.1016/j.earscirev.2020.103414</a></p>
+<p class="ref">Nutbourne, A.W. (1986): A circle diagram for differential geometry. In: Gregory, J.A. (ed.), The Mathematics of Surfaces. Clarendon Press, Oxford, 59–72.</p>
+<p class="ref">Nutbourne, A.W., Martin, R.R. (1988): Differential Geometry Applied to Curve and Surface Design, Vol. 1: Foundations. Ellis Horwood, Chichester.</p>
+<p class="ref">Troeh, F.R. (1965): Landform equations fitted to contour maps. American Journal of Science 263(7), 616–627. <a href="https://doi.org/10.2475/ajs.263.7.616">doi:10.2475/ajs.263.7.616</a></p>
+</div></details>
+</div></section>
+<footer class="ab foot">
+<p><b>Part of</b> <a href="https://github.com/xiceph/physical-geomorphometry-tools">Physical Geomorphometry Tools</a>. Quantities and notation follow the <a href="https://github.com/xiceph/physical-geomorphometry-tools/tree/main/lsp-calculator">LSP Calculator</a>. Released under the MIT licence.</p>
+<p><b>How to cite:</b> Feciskanin, R. (2026): Land-surface curvature explorer (interactive tool). Physical Geomorphometry Tools. DOI: [DOI]</p>
+</footer>
+<div id="tip" role="tooltip"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let yaw=-0.9,pitch=0.4,DH=340,GW=680;
+const NS='http://www.w3.org/2000/svg';
+const f=(x,d=2)=>{if(!isFinite(x))return '–';const v=Math.abs(x)<0.005?0:x;return (v<0?'−':'')+Math.abs(v).toFixed(d)};
+function P(p){const c=Math.cos(yaw),s=Math.sin(yaw);const x1=p[0]*c-p[1]*s,y1=p[0]*s+p[1]*c;return[340+x1*235,300-(p[2]*Math.cos(pitch)+y1*Math.sin(pitch))*235];}
+const ahead=(g,x0,y0,x1,y1,col,L=11,W=5)=>{const dx=x1-x0,dy=y1-y0,m=Math.hypot(dx,dy)||1,ux=dx/m,uy=dy/m;g.appendChild(el('polygon',{points:`${x1},${y1} ${x1-ux*L-uy*W},${y1-uy*L+ux*W} ${x1-ux*L+uy*W},${y1-uy*L-ux*W}`,fill:col}))};
+function pl(pts){return pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')}
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;return e}
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const TIPS={
+'(kn)s':['Normal slope line (profile) curvature','change of sine of slope (flow energy) along the slope line','(kn)s = kmean + kd = kmin + kve = kmax − khe<br>(kn)s = ∂S/∂σs = ∂(sin S)/∂xs'],
+'(kn)c':['Normal contour (tangential) curvature','divergence of slope lines multiplied by sine of slope','(kn)c = kmean − kd = kmin + khe = kmax − kve<br>(kn)c = sin S · (kp)c'],
+'τc':['Contour torsion','change of slope along the contour','τc² = Kr = ku² − kd² = khe · kve<br>τc = ∂S/∂c; at s: dk/dα = 2τc'],
+'kmean':['Mean curvature','mean of all normal curvatures','kmean = [(kn)s + (kn)c] / 2 = (kmax + kmin) / 2<br>centre of the Mohr circle'],
+'kd':['Difference curvature','summary effect of profile and tangential curvature on the energy of flow (local excess of flow energy)','kd = [(kn)s − (kn)c] / 2 = (kve − khe) / 2<br>(kn)s² − (kn)c² = 4 · kmean · kd'],
+'ku':['Unsphericity curvature','curvature anisotropy','ku = (kmax − kmin) / 2 = √(kd² + τc²) = (khe + kve) / 2<br>radius of the Mohr circle; |kd| ≤ ku'],
+'K':['Gaussian curvature','simplicity (linearity) in at least one principal direction; the only intrinsic curvature','K = kmax · kmin = kmean² − ku² = Ka − Kr<br>K &gt; 0 dome or bowl, K &lt; 0 saddle'],
+'Ka':['Total accumulation curvature','simplicity (linearity) in at least one of the gravity principal directions','Ka = (kn)s · (kn)c = kmean² − kd² = K + Kr'],
+'Kr':['Total ring curvature','flow line twisting','Kr = τc² = khe · kve = ku² − kd² = Ka − K ≥ 0'],
+'khe':['Horizontal excess curvature','partial measure of gravity discordant curvature: (kn)c above kmin','khe = (kn)c − kmin = kmax − (kn)s = ku − kd ≥ 0'],
+'kve':['Vertical excess curvature','partial measure of gravity discordant curvature: (kn)s above kmin','kve = (kn)s − kmin = kmax − (kn)c = ku + kd ≥ 0'],
+'k(α)':['Normal curvature in direction α',"Euler's theorem",'k(α) = kmean + ku · cos 2α<br>k(α) + k(α + 90°) = 2 · kmean'],
+'(kp)c':['Projected contour (plan) curvature','divergence of slope lines in the map','(kp)c = (kn)c / sin S'],
+'(kp)s':['Projected slope line curvature (rotor)','curvature of slope lines in the map','(kp)s = τc / (sin S · cos S)<br>sign = turning direction of flow lines'],
+'τs':['Slope line torsion','change of slope along the slope line (map distance)','τs = (kn)s / cos S = ∂S/∂xs'],
+'(sin S)c':['Contour change of sine slope','gravity discordant (twisting) energy of flow','(sin S)c = τc · cos S = ∂(sin S)/∂c'],
+'zss':['Second slope line derivative','','zss = (kn)s / cos³S<br>∇²z = zss + zcc'],
+'zcc':['Second contour derivative','','zcc = (kn)c / cos S = tan S · (kp)c<br>∇²z = zss + zcc'],
+'kmax':['Maximal curvature','first principal direction','kmax = kmean + ku = (kn)s + khe = (kn)c + kve'],
+'kmin':['Minimal curvature','second principal direction','kmin = kmean − ku = (kn)s − kve = (kn)c − khe'],
+'kc':['Casorati curvature','general curvedness regardless of sign','kc = √[(kmax² + kmin²) / 2] = √(kmean² + ku²)<br>distance from the origin to the top of the Mohr circle'],
+'∇²z':['Elevation Laplacian','map projection of diffusion energy','∇²z = zss + zcc = [(kn)c · cos²S + (kn)s] / cos³S']};
+const SYMS=[['(sin S)c','(sin <i>S</i>)<sub>c</sub>'],['(kn)s','(<i>k</i><sub>n</sub>)<sub>s</sub>'],['(kn)c','(<i>k</i><sub>n</sub>)<sub>c</sub>'],['(kp)c','(<i>k</i><sub>p</sub>)<sub>c</sub>'],['(kp)s','(<i>k</i><sub>p</sub>)<sub>s</sub>'],['kmean','<i>k</i><sub>mean</sub>'],['kmax','<i>k</i><sub>max</sub>'],['kmin','<i>k</i><sub>min</sub>'],['khe','<i>k</i><sub>he</sub>'],['kve','<i>k</i><sub>ve</sub>'],['kd','<i>k</i><sub>d</sub>'],['ku','<i>k</i><sub>u</sub>'],['kc','<i>k</i><sub>C</sub>'],['kC','<i>k</i><sub>C</sub>'],['kn','<i>k</i><sub>n</sub>'],['Ka','<i>K</i><sub>a</sub>'],['Kr','<i>K</i><sub>r</sub>'],['τc','<i>τ</i><sub>c</sub>'],['τs','<i>τ</i><sub>s</sub>'],['zss','<i>z</i><sub>ss</sub>'],['zcc','<i>z</i><sub>cc</sub>'],['k(α)','<i>k</i>(<i>α</i>)']];
+const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const SYMRE=new RegExp('(^|[^A-Za-z0-9>])('+SYMS.map(p=>esc(p[0])).join('|')+')(?![A-Za-z0-9])','g');const SYMMAP=Object.fromEntries(SYMS);
+const NBRE=/ (=|−|\+|·|\/|×|≈|≤|≥|&lt;|&gt;|<|>) /g;
+function sym(str){return str.split(/(<[^>]*>)/).map(part=>part.startsWith('<')?part:part.replace(NBRE,'\u00A0$1\u00A0').replace(SYMRE,(m,p1,t)=>`${p1}<span class="sym">${SYMMAP[t]}</span>`)).join('')}
+const GRP={'(kn)s':'pr','zss':'pr','τs':'pr','(kn)c':'pl','zcc':'pl','(kp)c':'pl','τc':'tw','(kp)s':'tw','(sin S)c':'tw','Kr':'tw','Ka':'co','kd':'co','khe':'co','kve':'co','K':'in','kmean':'in','ku':'in','kc':'in','∇²z':'in','kmax':'pc','kmin':'pc','k(α)':'al'};
+function fill(id,arr){const box=$(id);if(!box.children.length){box.innerHTML=arr.map(([l])=>`<div class="m" tabindex="0" data-k="${l}" data-g="${GRP[l]||''}"><div class="l">${l==='K'?'<span class="sym"><i>K</i></span>':sym(l)}</div><div class="n"></div></div>`).join('')}arr.forEach(([l,v],i)=>{box.children[i].querySelector('.n').textContent=f(v)})}
+const tip=$('tip');
+function showTip(m){const t=TIPS[m.dataset.k];if(!t)return;tip.innerHTML=`<b>${t[0]}</b> – ${sym(m.dataset.k)}${t[1]?`<div class="en">${t[1]}</div>`:''}<div class="r">${sym(t[2])}</div>`;tip.classList.add('on');const r=m.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,innerWidth-w-8));let y=r.top-h-8;if(y<8)y=r.bottom+8;tip.style.left=x+'px';tip.style.top=y+'px'}
+function hideTip(){tip.classList.remove('on')}
+document.addEventListener('pointerover',e=>{const m=e.target.closest&&e.target.closest('.m');if(m)showTip(m);else hideTip()});
+document.addEventListener('focusin',e=>{const m=e.target.closest&&e.target.closest('.m');if(m)showTip(m)});
+document.addEventListener('focusout',hideTip);
+addEventListener('scroll',hideTip,{passive:true});
+
+/* Mohr helpers */
+let X0=340,Y0=230,SC=200;
+const mx=k=>X0+k*SC,my=t=>Y0+t*SC; /* tau axis points downward */
+function seg(g,x1,y1,x2,y2,col,w,dash){g.appendChild(el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1,'stroke-dasharray':dash||'none'}))}
+function txt(g,x,y,s,col,anchor){g.appendChild(el('text',{x,y,'text-anchor':anchor||'start',style:'fill:'+(col||'var(--fg2)')},s))}
+function dim(g,xa,xb,y,col,lab){if(Math.abs(xb-xa)<1)return;seg(g,xa,y,xb,y,col,2);seg(g,xa,y-4,xa,y+4,col,1.2);seg(g,xb,y-4,xb,y+4,col,1.2);txt(g,(xa+xb)/2,y+15,lab,col,'middle')}
+const fmtT=v=>(Math.abs(v)<1e-9?'0':(v<0?'−':'')+String(+Math.abs(v).toFixed(2)));
+let AX=340;
+function mGrid(k2,k1,ku,ext){
+const KUMIN=0.025,KUMAX=1,RMIN=80,RMAX=170;
+const kuc=Math.max(ku,KUMIN),tLog=Math.log(kuc/KUMIN)/Math.log(KUMAX/KUMIN),tLin=(kuc-KUMIN)/(KUMAX-KUMIN),tt=Math.min(1,0.6*tLog+0.4*tLin); /* blend of logarithmic and linear scaling */
+SC=(RMIN+(RMAX-RMIN)*tt)/kuc;Y0=230;
+const km=(k1+k2)/2,lo=Math.min(k2,0),hi=Math.max(k1,0);
+X0=((hi-lo)*SC<=580)?352-((lo+hi)/2)*SC:352-km*SC;
+if(ext){const sx=(ext[1]-ext[0]),sy=(ext[3]-ext[2]);const sc2=Math.min(SC,560/Math.max(sx,1e-6),380/Math.max(sy,1e-6));SC=sc2;X0=352-((ext[0]+ext[1])/2)*SC;Y0=230-((ext[2]+ext[3])/2)*SC}
+const off=X0<44||X0>660;AX=off?(X0<44?44:660):X0;
+const g=$('mgrid');g.innerHTML='';
+const step=[0.005,0.01,0.02,0.025,0.05,0.1,0.2,0.25,0.5,1].find(st=>st*SC>=55)||1;
+const dec=step<0.01?3:2;const fmt=v=>(Math.abs(v)<1e-9?'0':(v<0?'−':'')+String(+Math.abs(v).toFixed(dec)));
+for(let v=Math.ceil((44-X0)/SC/step)*step;mx(v)<=660;v+=step){const x=mx(v);if(Math.abs(v)<1e-9)continue;seg(g,x,40,x,470,'var(--border)',0.5,'2 4');txt(g,x,508,fmt(v),'var(--muted)','middle')}
+for(let v=Math.ceil((40-Y0)/SC/step)*step;my(v)<=470;v+=step){const y=my(v);if(Math.abs(v)<1e-9)continue;seg(g,44,y,660,y,'var(--border)',0.5,'2 4');txt(g,38,y+4,fmt(v),'var(--muted)','end')}
+seg(g,44,Y0,660,Y0,'var(--fg2)',1);
+if(!off){seg(g,X0,40,X0,470,'var(--fg2)',1);txt(g,X0,32,'−τ','var(--fg2)','middle');txt(g,X0,486,'+τ','var(--fg2)','middle');txt(g,X0,508,'0','var(--muted)','middle')}
+else{seg(g,AX,40,AX,470,'var(--fg2)',1,'6 4');txt(g,AX+(X0<44?6:-6),32,'−τ (axis kn = 0 is off-screen to the '+(X0<44?'left':'right')+')','var(--fg2)',X0<44?'start':'end')}
+txt(g,660,Y0-7,'kn','var(--fg2)','end');txt(g,38,Y0+4,'0','var(--muted)','end')}
+function draw(){
+let k1=+$('k1').value,k2=+$('k2').value;if(k2>k1){k2=k1;$('k2').value=k2}
+const Sd=+$('sl').value,S=Sd*Math.PI/180,th=+$('th').value*Math.PI/180,al=+$('al').value*Math.PI/180;
+syncMini();$('k1v').textContent=f(k1);$('k2v').textContent=f(k2);$('slv').textContent=Sd+'°';$('thv').textContent=$('th').value+'°';$('alv').textContent=$('al').value+'°';
+const ts=[Math.cos(S),0,-Math.sin(S)],tcv=[0,1,0],n=[Math.sin(S),0,Math.cos(S)];
+const e1=add(mul(ts,Math.cos(th)),mul(tcv,-Math.sin(th))),e2=add(mul(ts,Math.sin(th)),mul(tcv,Math.cos(th)));
+const km=(k1+k2)/2,ku=(k1-k2)/2;
+const pt=(u,v)=>add(add(mul(e1,u),mul(e2,v)),mul(n,-0.5*(k1*u*u+k2*v*v)*0.6));
+/* 3D */
+$('hor').setAttribute('d',pl([[-1.2,-1.2,0],[1.2,-1.2,0],[1.2,1.2,0],[-1.2,1.2,0]].map(P))+'Z');
+const g=$('surf');g.innerHTML='';
+for(let i=-5;i<=5;i++){const a=[],b=[];for(let j=-10;j<=10;j++){const u=i/5,v=j/10;a.push(P(pt(u,v)));b.push(P(pt(v,u)))}
+g.appendChild(el('path',{d:pl(a),fill:'none',stroke:'var(--muted)','stroke-width':0.6}));g.appendChild(el('path',{d:pl(b),fill:'none',stroke:'var(--muted)','stroke-width':0.6}))}
+const curve=a=>{const c=Math.cos(a),s=Math.sin(a),r=[];for(let t=-1;t<=1.001;t+=0.05)r.push(P(pt(t*c,t*s)));return pl(r)};
+$('sec').setAttribute('d',curve(al));$('secS').setAttribute('d',curve(th));$('secC').setAttribute('d',curve(th+Math.PI/2));
+const dA=add(mul(e1,Math.cos(al)),mul(e2,Math.sin(al))),h=0.5;
+$('plane').setAttribute('d',pl([add(mul(dA,-1),mul(n,-h)),add(dA,mul(n,-h)),add(dA,mul(n,h)),add(mul(dA,-1),mul(n,h))].map(P))+'Z');
+const d=$('dirs');d.innerHTML='';const O=P([0,0,0]);
+const ar=(v,col,lab,len,head)=>{const p1=P(mul(v,len));d.appendChild(el('line',{x1:O[0],y1:O[1],x2:p1[0],y2:p1[1],stroke:col,'stroke-width':1.8}));if(head)ahead(d,O[0],O[1],p1[0],p1[1],col);else d.appendChild(el('circle',{cx:p1[0],cy:p1[1],r:2.5,fill:col}));d.appendChild(el('text',{x:p1[0]+5,y:p1[1]-5,style:'fill:'+col},lab))};
+[0,Math.PI/2].forEach(a=>d.appendChild(el('path',{d:curve(a),fill:'none',stroke:'var(--fg2)','stroke-width':1.6,'stroke-opacity':0.6})));
+ar(e1,'var(--fg2)','kmax',1.15);ar(e2,'var(--fg2)','kmin',1.15);ar(ts,'var(--s)','s (slope line ↓)',1.12,true);ar(tcv,'var(--c)','c (contour)',1.12);ar(n,'var(--fg)','n',0.6);
+if(Sd>=1){const arc=(f,a1,col,r,lab,lf)=>{const pts=[];for(let i=0;i<=24;i++)pts.push(P(mul(f(a1*i/24),r)));if(Math.hypot(pts[0][0]-pts[24][0],pts[0][1]-pts[24][1])<12)return;d.appendChild(el('path',{d:pl(pts),fill:'none',stroke:col,'stroke-width':1.4}));const m=P(mul(f(a1/2),r*lf));d.appendChild(el('text',{x:m[0],y:m[1]+4,'text-anchor':'middle',style:'fill:'+col},lab))};
+const hp=P([0.7,0,0]);d.appendChild(el('line',{x1:O[0],y1:O[1],x2:hp[0],y2:hp[1],stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'3 3'}));
+arc(a=>[Math.cos(a),0,-Math.sin(a)],S,'var(--fg2)',0.62,'S',1.09);
+if(ku>1e-6)arc(a=>add(mul(e1,Math.cos(a)),mul(e2,Math.sin(a))),th,'var(--s)',0.42,'θ',1.2)}
+const zp=P([0,0,0.75]),za=P([0,0,0.45]);d.appendChild(el('line',{x1:zp[0],y1:zp[1],x2:za[0],y2:za[1],stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'3 3'}));d.appendChild(el('text',{x:zp[0]+5,y:zp[1]},'vertical'));
+/* graph */
+const gx=a=>60+a/Math.PI*(GW-90),gy=k=>160-k*110,kf=a=>km+ku*Math.cos(2*a),tf=a=>-ku*Math.sin(2*a);
+const gp=[];for(let i=0;i<=180;i+=2){const a=i*Math.PI/180;gp.push([gx(a),gy(kf(a))])}$('gk').setAttribute('d',pl(gp));
+$('gmean').setAttribute('x2',GW-30);$('gmean').setAttribute('y1',gy(km));$('gmean').setAttribute('y2',gy(km));$('gmeanl').setAttribute('y',gy(km)-5);
+{const g0=$('gann0'),g1=$('gann');g0.innerHTML='';g1.innerHTML='';
+ /* convex directions: area between curve and zero where k>0 */
+ let run=[];const flush=()=>{if(run.length>1){const d=pl([[run[0][0],gy(0)],...run,[run[run.length-1][0],gy(0)]])+'Z';g0.appendChild(el('path',{d,fill:'var(--p)','fill-opacity':0.16,stroke:'none'}))}run=[]};
+ for(let i=0;i<=360;i++){const a=i*Math.PI/360,k=kf(a);if(k>0)run.push([gx(a),gy(k)]);else flush()}flush();
+ if(ku>1e-6){
+  /* asymptotic directions */
+  if(k1*k2<-1e-4){const a0=0.5*Math.acos(-km/ku);[a0,Math.PI-a0].forEach(a=>g1.appendChild(el('circle',{cx:gx(a),cy:gy(0),r:4,fill:'var(--bg)',stroke:'var(--p)','stroke-width':1.8})))}
+  /* kmax, kmin */
+  [[0,k1],[Math.PI,k1],[Math.PI/2,k2]].forEach(([a,k])=>g1.appendChild(el('circle',{cx:gx(a),cy:gy(k),r:3.5,fill:'var(--fg2)'})));
+  g1.appendChild(el('text',{x:gx(Math.PI)-8,y:gy(k1)-10,'text-anchor':'end'},'kmax'));
+  g1.appendChild(el('text',{x:gx(Math.PI/2),y:gy(k2)+22,'text-anchor':'middle'},'kmin'));
+  /* ku: amplitude from kmean to kmin at 90° */
+  const xu=gx(Math.PI/2)+26;g1.appendChild(el('line',{x1:xu,y1:gy(km),x2:xu,y2:gy(k2),stroke:'var(--fg2)','stroke-width':1.2}));
+  [km,k2].forEach(k=>g1.appendChild(el('line',{x1:xu-4,y1:gy(k),x2:xu+4,y2:gy(k),stroke:'var(--fg2)','stroke-width':1.2})));
+  g1.appendChild(el('text',{x:xu+8,y:(gy(km)+gy(k2))/2+5},'ku'));
+  /* tangent at s: slope 2τc */
+  const sx=((th%Math.PI)+Math.PI)%Math.PI,k0=kf(sx),dk=2*tf(sx),h=0.22;const pA=[gx(sx-h),gy(k0-dk*h)],pB=[gx(sx+h),gy(k0+dk*h)];
+  g1.appendChild(el('line',{x1:pA[0],y1:pA[1],x2:pB[0],y2:pB[1],stroke:'var(--s)','stroke-width':1.4,'stroke-dasharray':'5 3'}));
+ }}
+{const g1=$('gann'),t0=((th%Math.PI)+Math.PI)%Math.PI,yb=292,xa=gx(0),xb=gx(t0);if(xb-xa>2){g1.appendChild(el('line',{x1:xa,y1:yb,x2:xb,y2:yb,stroke:'var(--s)','stroke-width':1.2}));[xa,xb].forEach(x=>g1.appendChild(el('line',{x1:x,y1:yb-4,x2:x,y2:yb+4,stroke:'var(--s)','stroke-width':1.2})));g1.appendChild(el('line',{x1:xb,y1:yb,x2:xb,y2:gy(kf(t0)),stroke:'var(--s)','stroke-width':0.8,'stroke-dasharray':'2 3'}));g1.appendChild(el('text',{x:(xa+xb)/2,y:yb-5,'text-anchor':'middle',style:'fill:var(--s)'},'θ'))}}
+const gq=$('gpts');gq.innerHTML='';const md=a=>((a%Math.PI)+Math.PI)%Math.PI;
+[[th,'var(--s)','s'],[th+Math.PI/2,'var(--c)','c'],[al,'var(--a)','α']].forEach(([a,c,l])=>{const x=gx(md(a)),y=gy(kf(a));gq.appendChild(el('circle',{cx:x,cy:y,r:5,fill:c}));gq.appendChild(el('text',{x:x,y:y-13,'text-anchor':'middle',style:'fill:'+c},l))});
+/* values */
+const knS=kf(th),knC=kf(th+Math.PI/2),tc=tf(th),tcC=tf(th+Math.PI/2),kd=(knS-knC)/2,K=k1*k2,Ka=knS*knC,Kr=tc*tc;
+/* Mohr circle */
+const G={polys:[],lines:[],texts:[],circles:[],paths:[],notes:[]};
+const P_=(pts,fill,op,stroke,dash,lab,lc)=>{G.polys.push({pts,fill,op,stroke,dash});if(lab){const c=[pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length];G.texts.push({p:c,s:lab,col:lc||stroke,an:'middle'})}};
+const L_=(a,b,col,w,dash)=>G.lines.push({a,b,col,w:w||1.5,dash});
+const T_=(p,s,col,an)=>G.texts.push({p,s,col,an});
+const RA=(V,A,B,col)=>{const q=Math.min(0.06*Math.max(ku,0.05),0.4*Math.min(Math.hypot(A[0]-V[0],A[1]-V[1]),Math.hypot(B[0]-V[0],B[1]-V[1])));if(q<=0)return;const ua=[(A[0]-V[0]),(A[1]-V[1])],ub=[(B[0]-V[0]),(B[1]-V[1])],la=Math.hypot(...ua),lb=Math.hypot(...ub);if(!la||!lb)return;const p1=[V[0]+ua[0]/la*q,V[1]+ua[1]/la*q],p3=[V[0]+ub[0]/lb*q,V[1]+ub[1]/lb*q],p2=[p1[0]+ub[0]/lb*q,p1[1]+ub[1]/lb*q];G.paths.push({pts:[p1,p2,p3],col})};
+const sgnTc=tc>=0?1:-1,O0=[0,0],Sp=[knS,tc],Cp=[knC,tcC],Pr=[knS,0],Mc=[km,0];
+const tang=(cx,r,up)=>{const d=Math.abs(cx),Lt=Math.sqrt(Math.max(cx*cx-r*r,0)),ph=Math.asin(Math.min(1,r/d)),dir=Math.sign(cx)||1,v=up?1:-1;
+ const T=[dir*Lt*Math.cos(ph),v*Lt*Math.sin(ph)],u=[T[0]/(Lt||1),T[1]/(Lt||1)];let N=[-u[1],u[0]];if((cx-T[0])*N[0]+(0-T[1])*N[1]>0)N=[-N[0],-N[1]];return{T,N,L:Lt}};
+if(ku>1e-6){
+ if($('tK').checked){
+  if(K<-1e-6){const t0=Math.sqrt(-K),wide=k1>=-k2;
+   P_([[k2,0],[0,t0],[k1,0]],'none',0,'var(--p)');RA([0,t0],[k2,0],[k1,0],'var(--p)');
+   P_([[0,0],[0,t0],[-t0,t0],[-t0,0]],'var(--p)',0.22,'var(--p)',null,'t₀² = −K');
+   P_(wide?[[0,0],[k1,0],[k1,k2],[0,k2]]:[[k2,0],[0,0],[0,-k1],[k2,-k1]],'var(--co)',0.12,'var(--co)','5 3','|kmin| · kmax')}
+  else if(K>1e-6){const t=tang(km,ku,true),near=Math.abs(k1)<Math.abs(k2)?k1:k2,far=near===k1?k2:k1;
+   L_(O0,t.T,'var(--p)',2.5);T_(t.T,'T','var(--p)');
+   P_([O0,t.T,[t.T[0]+t.N[0]*t.L,t.T[1]+t.N[1]*t.L],[t.N[0]*t.L,t.N[1]*t.L]],'var(--p)',0.22,'var(--p)',null,'OT² = K');
+   P_([[0,0],[far,0],[far,-Math.abs(near)],[0,-Math.abs(near)]],'var(--co)',0.12,'var(--co)','5 3','kmin · kmax')}}
+ const r=Math.abs(kd);
+ if($('tKa').checked){
+  if(r>1e-6)G.circles.push({c:Mc,r,col:'var(--co)',dash:'6 4'});
+  if(Ka>1e-6&&Math.abs(km)>r){const t=tang(km,r,false);L_(O0,t.T,'var(--co)',2.5);T_(t.T,'T′','var(--co)');
+   P_([O0,t.T,[t.T[0]+t.N[0]*t.L,t.T[1]+t.N[1]*t.L],[t.N[0]*t.L,t.N[1]*t.L]],'var(--co)',0.18,'var(--co)',null,'OT′² = Ka')}
+  else if(Ka<-1e-6){const s0=Math.sqrt(-Ka);P_([[0,0],[0,-s0],[s0,-s0],[s0,0]],'var(--co)',0.18,'var(--co)',null,'−Ka')}
+  P_([[0,0],[knS,0],[knS,Math.abs(knC)],[0,Math.abs(knC)]],'var(--co)',0.06,'var(--co)','2 3','|(kn)s| · |(kn)c|')}
+ if($('tKr').checked){
+  if(r<ku-1e-9)G.annulus={c:Mc,R:ku,r};T_([km,-(ku+r)/2],'π · Kr','var(--tw)','middle');
+  P_([[k2,0],Sp,[k1,0]],'none',0,'var(--tw)');RA(Sp,[k2,0],[k1,0],'var(--tw)');
+  const sg=knS>=km?1:-1,a=Math.abs(tc);
+  P_([Pr,Sp,[knS+sg*a,tc],[knS+sg*a,0]],'var(--tw)',0.2,'var(--tw)',null,'τc²');
+  P_([[knS,0],[k1,0],[k1,-sgnTc*(knS-k2)],[knS,-sgnTc*(knS-k2)]],'var(--tw)',0.08,'var(--tw)','5 3','khe · kve')}
+ if($('tPy').checked){
+  if(K>1e-6&&Ka>1e-6){const t=tang(km,ku,true),E=[t.T[0]+t.N[0]*Math.abs(tc),t.T[1]+t.N[1]*Math.abs(tc)];
+   L_(O0,t.T,'var(--fg)',2);L_(t.T,E,'var(--fg)',2);L_(O0,E,'var(--fg)',2,'6 3');RA(t.T,O0,E,'var(--fg)');
+   T_([t.T[0]/2,t.T[1]/2],'√K','var(--fg)');T_([(t.T[0]+E[0])/2,(t.T[1]+E[1])/2],'|τc|','var(--fg)');T_([E[0]/2,E[1]/2],'√Ka','var(--fg)')}
+  }
+ if($('tKu').checked){const sg=knS>=km?1:-1,a=Math.abs(tc);
+  P_([Mc,Pr,[knS,-sgnTc*r],[km,-sgnTc*r]],'var(--fg2)',0.12,'var(--fg2)',null,'kd²');
+  P_([Pr,Sp,[knS+sg*a,tc],[knS+sg*a,0]],'var(--fg2)',0.12,'var(--fg2)',null,'τc²');
+  const v=[Sp[0]-Mc[0],Sp[1]-Mc[1]],lv=Math.hypot(...v)||1;let n=[-v[1]/lv,v[0]/lv];if(n[0]*(Pr[0]-Mc[0])+n[1]*(Pr[1]-Mc[1])>0)n=[-n[0],-n[1]];
+  P_([Mc,Sp,[Sp[0]+n[0]*ku,Sp[1]+n[1]*ku],[Mc[0]+n[0]*ku,Mc[1]+n[1]*ku]],'var(--fg2)',0.12,'var(--fg2)',null,'ku²');
+  RA(Pr,Mc,Sp,'var(--fg2)')}}
+if(ku>=0&&$('tKc').checked){const kc=Math.hypot(km,ku),Tp=[km,ku],Bp=[km,-ku];
+ if(kc>1e-9){
+  L_(O0,Tp,'#639922',2);L_(O0,Bp,'#639922',1,'3 3');T_([km/2,ku/2],'kC','#639922');
+  const a=Math.atan2(ku,km),ra=0.28*kc,arc=[];for(let i=0;i<=30;i++){const t=Math.PI/2+(a-Math.PI/2)*i/30;arc.push([ra*Math.cos(t),ra*Math.sin(t)])}
+  G.paths.push({pts:arc,col:'#639922'});const tm=(Math.PI/2+a)/2;T_([1.25*ra*Math.cos(tm),1.25*ra*Math.sin(tm)],'ψ','#639922','middle');
+  }}
+if(ku>1e-6&&$('tPo').checked){const Q=[knS,-tc],Al=[kf(al),tf(al)];
+ if(Math.abs(tc)>1e-6){L_(Q,Sp,'var(--s)',2);L_(Q,Cp,'var(--c)',2)}
+ L_(Q,[k1,0],'var(--fg2)',1,'4 3');L_(Q,[k2,0],'var(--fg2)',1,'4 3');
+ if(Math.hypot(Al[0]-Q[0],Al[1]-Q[1])>1e-6)L_(Q,Al,'var(--a)',1.5,'6 3');
+ G.polys.push({pts:[[Q[0]-0.03*ku,Q[1]],[Q[0],Q[1]-0.03*ku],[Q[0]+0.03*ku,Q[1]],[Q[0],Q[1]+0.03*ku]],fill:'var(--fg)',op:1,stroke:'var(--fg)'});
+ T_([Q[0],Q[1]],'pole','var(--fg)');}
+
+let ext=null;
+if(G.polys.length||G.circles.length||G.annulus||G.paths.some(q=>q.ext)){const xs=[k2,k1,0],ys=[-ku,ku,0];G.polys.forEach(q=>q.pts.forEach(p=>{xs.push(p[0]);ys.push(p[1])}));G.lines.forEach(l=>{xs.push(l.a[0],l.b[0]);ys.push(l.a[1],l.b[1])});G.circles.forEach(c=>{xs.push(c.c[0]-c.r,c.c[0]+c.r);ys.push(c.c[1]-c.r,c.c[1]+c.r)});G.paths.forEach(q=>{if(q.ext)q.pts.forEach(p=>{xs.push(p[0]);ys.push(p[1])})});
+ const mx_=0.08*(Math.max(...xs)-Math.min(...xs)),my_=0.08*(Math.max(...ys)-Math.min(...ys));ext=[Math.min(...xs)-mx_,Math.max(...xs)+mx_,Math.min(...ys)-my_,Math.max(...ys)+my_]}
+mGrid(k2,k1,ku,ext);
+const mc=$('mc');mc.setAttribute('cx',mx(km));mc.setAttribute('cy',Y0);mc.setAttribute('r',Math.max(ku*SC,0.5));
+const ln=$('md');ln.setAttribute('x1',mx(knS));ln.setAttribute('y1',my(tc));ln.setAttribute('x2',mx(knC));ln.setAttribute('y2',my(tcC));
+const R=ku*SC;
+/* share of convex directions */
+const pp=$('mpp');pp.innerHTML='';let pplus;
+if(ku<1e-6)pplus=km>0?1:(km<0?0:NaN);else pplus=Math.acos(Math.max(-1,Math.min(1,-km/ku)))/Math.PI;
+if($('tPp').checked&&ku>1e-6){const psi0=Math.acos(Math.max(-1,Math.min(1,-km/ku)));
+if(psi0>0.001){const r=[];for(let i=0;i<=90;i++){const ps=-psi0+2*psi0*i/90;r.push([mx(km+ku*Math.cos(ps)),my(ku*Math.sin(ps))])}
+pp.appendChild(el('path',{d:pl(r),fill:'none',stroke:'var(--p)','stroke-width':8,'stroke-opacity':0.35,'stroke-linecap':'round'}))}
+if(K<-1e-4){const ty=ku*Math.sin(psi0);[ty,-ty].forEach(t=>{pp.appendChild(el('circle',{cx:X0,cy:my(t),r:4.5,fill:'var(--bg)',stroke:'var(--p)','stroke-width':2}))});txt(pp,X0+8,my(ty)-8,'k = 0','var(--p)')}
+const lp=Math.min(psi0*0.5,1.0);txt(pp,mx(km)+(R+16)*Math.cos(lp),Y0+(my(tc)<=Y0?1:-1)*(R+16)*Math.sin(lp)+4,'p₊ = '+Math.round(pplus*100)+' %','var(--p)','start')}
+/* projections */
+const pr=$('mpr');pr.innerHTML='';
+if($('tPr').checked){
+seg(pr,mx(knS),my(tc),mx(knS),Y0,'var(--s)',1,'4 3');seg(pr,mx(knC),my(tcC),mx(knC),Y0,'var(--c)',1,'4 3');
+seg(pr,mx(knS),my(tc),AX,my(tc),'var(--s)',1,'4 3');seg(pr,mx(knC),my(tcC),AX,my(tcC),'var(--c)',1,'4 3');
+[[mx(knS),Y0,'var(--s)'],[mx(knC),Y0,'var(--c)'],[AX,my(tc),'var(--s)'],[AX,my(tcC),'var(--c)']].forEach(([x,y,c])=>pr.appendChild(el('circle',{cx:x,cy:y,r:3.5,fill:c})));
+txt(pr,mx(knS),my(tc)<=Y0?Y0+17:Y0-9,'(kn)s','var(--s)','middle');txt(pr,mx(knC),my(tcC)<=Y0?Y0+17:Y0-9,'(kn)c','var(--c)','middle');
+txt(pr,AX+(mx(knS)>=AX?-7:7),my(tc)+(my(tc)<=Y0?-6:14),'τc','var(--s)',mx(knS)>=AX?'end':'start');txt(pr,AX+(mx(knC)>=AX?-7:7),my(tcC)+(my(tcC)<=Y0?-6:14),'−τc','var(--c)',mx(knC)>=AX?'end':'start')}
+/* kd, ku, 2θ */
+const kg=$('mkd');kg.innerHTML='';
+if($('tKd').checked&&ku>1e-6){
+seg(kg,mx(km),Y0,mx(knS),Y0,'var(--s)',4);
+{const Lk=Math.abs(mx(knS)-mx(km)),near=Lk>=70;txt(kg,(mx(km)+mx(knS))/2,my(tc)<=Y0?(near?Y0+16:Y0+29):(near?Y0-8:Y0-21),'kd','var(--s)','middle')}
+const psi=2*md(th),hx=mx(km)+0.55*R*Math.cos(psi),hy=Y0-0.55*R*Math.sin(psi);
+txt(kg,hx-14*Math.sin(psi),hy-14*Math.cos(psi)+4,'ku','var(--fg)','middle');
+const ra=Math.min(30,R*0.35),r=[];for(let i=0;i<=30;i++){const a=psi*i/30;r.push([mx(km)+ra*Math.cos(a),Y0-ra*Math.sin(a)])}
+kg.appendChild(el('path',{d:pl(r),fill:'none',stroke:'var(--s)','stroke-width':1.2}));
+txt(kg,mx(km)+(ra+14)*Math.cos(psi/2),Y0-(ra+14)*Math.sin(psi/2)+4,'2θ','var(--s)','middle')}
+/* khe, kve */
+const ex=$('mex');ex.innerHTML='';
+if($('tEx').checked){const y1=Y0+R+34,y2=Y0+R+62;
+seg(ex,mx(k2),Y0,mx(k2),y2,'var(--muted)',0.8,'2 3');seg(ex,mx(knC),Y0,mx(knC),y1,'var(--c)',0.7,'2 3');seg(ex,mx(knS),Y0,mx(knS),y2,'var(--s)',0.7,'2 3');
+dim(ex,mx(k2),mx(knC),y1,'var(--c)','khe');dim(ex,mx(k2),mx(knS),y2,'var(--s)','kve')}
+/* area layers */
+const kk=$('mK');kk.innerHTML='';
+const SP=p=>[mx(p[0]),my(p[1])];
+if(G.annulus){const A=G.annulus,cx=mx(A.c[0]),cy=my(0),R1=A.R*SC,R2=A.r*SC;kk.appendChild(el('path',{d:`M${cx-R1} ${cy}a${R1} ${R1} 0 1 0 ${2*R1} 0a${R1} ${R1} 0 1 0 ${-2*R1} 0ZM${cx-R2} ${cy}a${R2} ${R2} 0 1 0 ${2*R2} 0a${R2} ${R2} 0 1 0 ${-2*R2} 0Z`,'fill-rule':'evenodd',fill:'var(--tw)','fill-opacity':0.13,stroke:'none'}))}
+G.circles.forEach(c=>kk.appendChild(el('circle',{cx:mx(c.c[0]),cy:my(c.c[1]),r:c.r*SC,fill:'none',stroke:c.col,'stroke-width':1.4,'stroke-dasharray':c.dash||'none'})));
+G.polys.forEach(q=>kk.appendChild(el('path',{d:pl(q.pts.map(SP))+'Z',fill:q.fill,'fill-opacity':q.op,stroke:q.stroke,'stroke-width':1.4,'stroke-dasharray':q.dash||'none'})));
+G.paths.forEach(q=>kk.appendChild(el('path',{d:pl(q.pts.map(SP)),fill:'none',stroke:q.col,'stroke-width':q.dash?1.4:1.2,'stroke-dasharray':q.dash||'none'})));
+G.lines.forEach(l=>{const A=SP(l.a),B=SP(l.b);kk.appendChild(el('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:l.col,'stroke-width':l.w,'stroke-dasharray':l.dash||'none'}))});
+G.texts.forEach(t=>{const p=SP(t.p);txt(kk,p[0]+(t.an?0:6),p[1]+(t.an?4:-6),t.s,t.col,t.an||'start')});
+
+/* points */
+const mq=$('mpts');mq.innerHTML='';
+[[k1,0,'var(--fg2)','kmax',3.5,'start',7,-8],[k2,0,'var(--fg2)','kmin',3.5,'end',-7,-8],[km,0,'var(--fg2)','kmean',3,'middle',0,16],[knS,tc,'var(--s)','S',6.5,'start',9,-9],[knC,tcC,'var(--c)','C',6.5,'start',9,-9]].forEach(([k,t,c,l,r,an,dx,dy])=>{const x=mx(k),y=my(t);mq.appendChild(el('circle',{cx:x,cy:y,r:r,fill:c}));txt(mq,x+dx,y+dy,l,c,an)});
+mq.appendChild(el('circle',{cx:mx(kf(al)),cy:my(tf(al)),r:5.5,fill:'none',stroke:'var(--a)','stroke-width':2}));txt(mq,mx(kf(al))-9,my(tf(al))+4,'α','var(--a)','end');
+
+/* tiles */
+/* Dupin indicatrix */
+{const C=340,R0=88,H=0.8*DH,RMAX=1.45*H,dax=$('dax'),dind=$('dind'),ddir=$('ddir');dax.innerHTML='';dind.innerHTML='';ddir.innerHTML='';
+ const dir=phi=>{const a=phi-th;return [Math.sin(a),Math.cos(a)]};
+ const L=(phi,len,col,w,dash)=>{const d=dir(phi);dax.appendChild(el('line',{x1:C-d[0]*len,y1:C-d[1]*len,x2:C+d[0]*len,y2:C+d[1]*len,stroke:col,'stroke-width':w,'stroke-dasharray':dash||'none'}))};
+ const T=(phi,len,s2,col,dy)=>{const d=dir(phi);ddir.appendChild(el('text',{x:C+d[0]*len,y:C+d[1]*len+(dy||4),'text-anchor':'middle',style:'fill:'+col},s2))};
+ dax.appendChild(el('circle',{cx:C,cy:C,r:3,fill:'var(--fg2)'}));
+ if(ku>1e-6){L(0,0.8*H,'var(--fg2)',1,'6 5');L(Math.PI/2,0.8*H,'var(--fg2)',1,'2 5')}
+ const kcv=Math.hypot(km,ku);
+ /* convex directions shaded like the sinusoid and the Mohr arc */
+ if(kcv>1e-9&&ku>1e-9&&k1*k2<-1e-6){const a0=0.5*Math.acos(-km/ku);[0,Math.PI].forEach(c0=>{const pts=[[C,C]];for(let i=0;i<=40;i++){const ph=c0-a0+2*a0*i/40,d=dir(ph);pts.push([C+d[0]*680,C+d[1]*680])}dax.appendChild(el('path',{d:pl(pts)+'Z',fill:'var(--p)','fill-opacity':0.13,stroke:'none'}))})}
+ else if(kcv>1e-9&&km>0&&k1*k2>=-1e-6){const pts=[];for(let i=0;i<=360;i++){const ph=i*Math.PI/180,k=kf(ph);const r=k>1e-9?Math.min(R0*Math.sqrt(kcv/k),680):680,d=dir(ph);pts.push([C+d[0]*r,C+d[1]*r])}dax.appendChild(el('path',{d:pl(pts)+'Z',fill:'var(--p)','fill-opacity':0.16,stroke:'none'}))}
+ if(kcv>1e-9){
+  if(k1*k2<-1e-6){const a0=0.5*Math.acos(-km/ku);L(a0,1.5*H,'var(--p)',1.2,'8 5');L(-a0,1.5*H,'var(--p)',1.2,'8 5')}
+  else if(Math.abs(k1*k2)<=1e-6&&ku>1e-6){const a0=0.5*Math.acos(Math.max(-1,Math.min(1,-km/ku)));L(a0,1.5*H,'var(--p)',1.2,'8 5')}
+  [1,-1].forEach(sg=>{let run=[];const flush=()=>{if(run.length>1)dind.appendChild(el('path',{d:pl(run),fill:'none',stroke:sg>0?'var(--p)':'var(--fg2)','stroke-width':1.8,'stroke-dasharray':sg>0?'none':'7 5'}));run=[]};
+   for(let i=0;i<=720;i++){const phi=i*Math.PI/360,k=kf(phi);if(sg*k>1e-9){const r=R0*Math.sqrt(kcv/(sg*k));if(r<=RMAX){const d=dir(phi);run.push([C+d[0]*r,C+d[1]*r]);continue}}flush()}flush()})}
+ /* gravity directions and section */
+ const arrow=(phi,len,col,lab,w,head)=>{const d=dir(phi);ddir.appendChild(el('line',{x1:C,y1:C,x2:C+d[0]*len,y2:C+d[1]*len,stroke:col,'stroke-width':w||2.2}));if(head)ahead(ddir,C,C,C+d[0]*len,C+d[1]*len,col,12,5.5);else ddir.appendChild(el('circle',{cx:C+d[0]*len,cy:C+d[1]*len,r:3.5,fill:col}));T(phi,len+18,lab,col)};
+ arrow(th,0.8*H,'var(--s)','s',1.2,true);arrow(th+Math.PI/2,0.8*H,'var(--c)','c',1.2);
+ const da=dir(al);ddir.appendChild(el('line',{x1:C-da[0]*0.82*H,y1:C-da[1]*0.82*H,x2:C+da[0]*0.82*H,y2:C+da[1]*0.82*H,stroke:'var(--a)','stroke-width':1.2}));T(al,0.88*H,'α','var(--a)');
+ if(ku>1e-6){const ad=(x,y)=>{let d=Math.abs(((x-y)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI);return d},pick=phi=>{const occ=[th,th+Math.PI/2];const sc=c=>Math.min(...occ.map(o=>ad(c,o)));return sc(phi)>=sc(phi+Math.PI)?phi:phi+Math.PI};T(pick(0),0.865*H,'kmax','var(--fg2)');T(pick(Math.PI/2),0.865*H,'kmin','var(--fg2)')}
+ /* angle θ from kmax to the slope line */
+ if(ku>1e-6){const ra=0.2*H,t0=((th%Math.PI)+Math.PI)%Math.PI,pts=[];for(let i=0;i<=30;i++){const d=dir(t0*i/30);pts.push([C+d[0]*ra,C+d[1]*ra])}
+  ddir.appendChild(el('path',{d:pl(pts),fill:'none',stroke:'var(--s)','stroke-width':1.3}));const dm=dir(t0/2);ddir.appendChild(el('text',{x:C+dm[0]*(ra+16),y:C+dm[1]*(ra+16)+4,'text-anchor':'middle',style:'fill:var(--s)'},'θ'))}
+ /* radius vectors (1/√|k|) to the indicatrix */
+ if(kcv>1e-9){const rad=(phi,col,w)=>{const k=kf(phi);const r0=R0*Math.sqrt(kcv/Math.abs(k)),far=r0>0.93*H,r=far?1.6*H:r0;[1,-1].forEach(sg=>{const d=dir(phi);ddir.appendChild(el('line',{x1:C,y1:C,x2:C+sg*d[0]*r,y2:C+sg*d[1]*r,stroke:col,'stroke-width':w,'stroke-linecap':'round'}));if(!far)ddir.appendChild(el('circle',{cx:C+sg*d[0]*r,cy:C+sg*d[1]*r,r:3.5,fill:'var(--bg)',stroke:col,'stroke-width':1.5}))})};
+  if(ku>1e-6){rad(0,'var(--fg2)',1.6);rad(Math.PI/2,'var(--fg2)',1.6)}rad(th,'var(--s)',2);rad(th+Math.PI/2,'var(--c)',2);rad(al,'var(--a)',1.8)}}
+fill('vals0',[['(kn)s',knS],['(kn)c',knC],['τc',tc]]);
+const V=[['kd',kd],['khe',ku-kd],['kve',ku+kd],['Ka',Ka],['Kr',Kr],['K',K],['kmean',km],['ku',ku],['kc',Math.hypot(km,ku)],['kmax',k1],['kmin',k2],['k(α)',kf(al)]];
+fill('vals',V);
+const sS=Math.sin(S),cS=Math.cos(S),nz=sS<1e-6;
+const V2=[['zss',knS/Math.pow(cS,3)],['zcc',knC/cS],['(kp)s',nz?NaN:tc/(sS*cS)],['τs',knS/cS],['(kp)c',nz?NaN:knC/sS],['(sin S)c',tc*cS],['∇²z',(knC*cS*cS+knS)/Math.pow(cS,3)]];
+fill('vals2',V2);
+buildInterp({k1,k2,km,ku,kd,knS,knC,tc,K,Ka,Kr,Sd,th,al,kfa:kf(al),pplus,off:AX!==X0});}
+function D(c){return `<span class="dot" style="background:${c}"></span>`}
+function deg(r){return (r*180/Math.PI).toFixed(0)+'°'}
+const mdI=a=>((a%Math.PI)+Math.PI)%Math.PI;
+function buildInterp(v){const {k1,k2,km,ku,kd,knS,knC,tc,K,Ka,Kr,Sd,th,al,kfa,pplus,off}=v;const P=s=>`<p>${s}</p>`;const on=id=>$(id).checked;
+const umb=ku<1e-6,flat=Sd===0,tc0=Math.abs(tc)<0.005;
+let gt;if(K>0.0005)gt=km>0?'dome (elliptic, convex)':'bowl (elliptic, concave)';else if(K<-0.0005)gt='saddle (hyperbolic)';else gt='parabolic point';
+const a0=(!umb&&K<-0.0005)?0.5*Math.acos(-km/ku):null;
+const same=knS*knC>0, dom=Math.abs(Math.abs(knS)-Math.abs(knC))<0.005?null:(Math.abs(knS)>Math.abs(knC)?'slope-line':'contour');
+const badges=[];if(umb)badges.push('umbilic point');if(!umb&&tc0)badges.push('slope line = principal direction');if(Math.abs(Math.abs(mdI(th)-Math.PI/2)-Math.PI/4)<0.02&&!umb)badges.push('max contour torsion (θ = 45°)');if(Math.abs(K)<=0.0005&&!umb)badges.push('parabolic point');if(flat)badges.push('zero slope: S and C undefined');if(off)badges.push('origin off-screen');
+const B=badges.length?`<p>${badges.map(x=>`<span class="badge">${x}</span>`).join('')}</p>`:'';
+/* 3D view */
+let h=P('Local surface patch at the point. The dashed square is the horizontal plane; <b>s</b> points downslope along the slope line, <b>c</b> along the contour, <b>n</b> is the surface normal. Violet: normal section in direction α; blue and orange: normal sections along s (slope line) and c (contour).');
+h+=P(flat?'<b>Slope 0°:</b> the slope line and the contour are undefined, so θ has no gravitational meaning.':`<b>Slope</b> S = ${Sd}°. The principal directions are rotated by θ = ${deg(mdI(th))} from the slope line. The arcs in the view mark S (between the horizontal and the slope line s) and θ (in the tangent plane, between kmax and s).`);
+if(umb)h+=P('<b>Umbilic point:</b> all directions are curved equally, principal directions are undefined.');
+$('iView').querySelector('.ib').innerHTML=sym(h+B.replace(/<span class="badge">zero slope[^<]*<\/span>/,''));
+/* graph */
+h=P("Normal curvature of the section as it rotates about the normal (Euler's theorem): a sinusoid with period 180°, extremes <b>kmax</b> at 0° and <b>kmin</b> at 90°, mean <b>kmean</b> (dashed) and amplitude <b>ku</b> (bracket). The shaded area marks convex directions (k &gt; 0), hollow points the asymptotic directions (k = 0) and the dashed blue line the tangent at s.");
+if(K>0.0005)h+=P(`<b>K &gt; 0, ${gt}:</b> the curve never crosses zero – all directions are ${km>0?'convex':'concave'}.`);
+else if(K<-0.0005)h+=P(`<b>K &lt; 0, saddle:</b> the sign changes in two asymptotic directions at ±${deg(a0)} from kmax; ${Math.round(pplus*100)} % of directions are convex.`);
+else if(umb)h+=P('<b>Planar point:</b> the normal curvature is zero in all directions.');
+else h+=P('<b>K = 0, parabolic point:</b> the curve touches zero in one direction.');
+h+=P(`Points <b>s</b> and <b>c</b> are 90° apart and symmetric about kmean: (kn)s + (kn)c = 2·kmean = ${f(2*km)}. The slope of the curve at s equals 2τc (τc = ${f(tc)})${tc0&&!umb?' – s lies at an extreme, so the slope line is a principal direction':''}.`);
+h+=P(`Section α = ${deg(al)}: k(α) = ${f(kfa)}.`);
+$('iGraph').querySelector('.ib').innerHTML=sym(h);
+/* Mohr */
+h=P('Each point of the circle is (normal curvature, torsion) of one direction; rotating the direction by α moves the point by 2α. <b>S</b> (slope line) and <b>C</b> (contour) are the ends of a diameter. The τ axis points downward, so that rotation on the circle follows rotation in the tangent plane.');
+let pos=K>0.0005?(km>0?'entirely right of kn = 0':'entirely left of kn = 0'):(K<-0.0005?'crosses kn = 0':'touches kn = 0');
+h+=P(`<b>Type:</b> the circle ${pos} → ${gt}.`);
+h+=P(`<b>Slope line vs contour:</b> (kn)s = ${f(knS)} and (kn)c = ${f(knC)} have ${same?'the same sign – the diameter S–C does not cross kn = 0':'opposite signs – the diameter S–C crosses kn = 0'}.${dom?` Curvature in the ${dom} direction prevails: |(kn)${dom==='contour'?'c':'s'}| &gt; |(kn)${dom==='contour'?'s':'c'}| (kmean·kd ${dom==='contour'?'&lt;':'&gt;'} 0).`:''}`);
+h+=P(`<b>Relations:</b> Ka = (kn)s·(kn)c = ${f(Ka)}; Kr = τc² = ${f(Kr)}; K = Ka − Kr = kmean² − ku² = ${f(K)}; ku² = kd² + τc².`);
+const L=[];
+if(on('tPr'))L.push([ 'var(--s)','<b>Projections:</b> (kn)s and (kn)c on the kn axis, ±τc on the τ axis.']);
+if(on('tKd'))L.push(['var(--s)',`<b>kd, ku, 2θ:</b> kd = (kn)s − kmean = ${f(kd)} is the horizontal offset of S, ku = ${f(ku)} the radius, 2θ = ${deg(2*mdI(th))} the doubled rotation of the slope line from kmax.`]);
+if(on('tEx'))L.push(['var(--c)',`<b>khe, kve:</b> khe = (kn)c − kmin = ${f(ku-kd)}, kve = (kn)s − kmin = ${f(ku+kd)} – segments of the hypotenuse of the right triangle kmin–S–kmax.`]);
+if(on('tPp')&&!umb)L.push(['var(--p)',`<b>Convex directions:</b> highlighted arc, p₊ = arccos(−kmean/ku)/π = ${Math.round(pplus*100)} %.${K<-0.0005?' Points k = 0 are the asymptotic directions.':''}`]);
+if(on('tK')&&!umb){if(K<-0.0005)L.push(['var(--p)',`<b>K as area:</b> the square on t₀ (height of the k = 0 points) equals the rectangle |kmin|·kmax = −K = ${f(-K)} (altitude theorem).`]);else if(K>0.0005)L.push(['var(--p)',`<b>K as area:</b> the square on the tangent OT equals the rectangle kmin·kmax = K = ${f(K)} – the power of the origin with respect to the circle.`])}
+if(on('tKa')&&!umb)L.push(['var(--co)',`<b>Ka as area:</b> dashed circle with centre kmean and radius |kd| (its diameter joins the projections of S and C). Ka = ${f(Ka)} is the power of the origin with respect to it.`]);
+if(on('tKr')&&!umb)L.push(['var(--tw)',`<b>Kr as area:</b> Kr = τc² = khe·kve = (annulus area)/π = ${f(Kr)}; the right angle of triangle kmin–S–kmax is at S.`]);
+if(on('tPy')&&!umb)L.push(['var(--fg)',K>0.0005&&Ka>0.0005?'<b>Pythagoras:</b> legs √K (tangent to the Mohr circle) and |τc|, hypotenuse √Ka – i.e. K = Ka − Kr.':'<b>Pythagoras:</b> the triangle exists only for K &gt; 0 (then Ka ≥ K); otherwise K = Ka − Kr holds as a difference of areas.']);
+if(on('tKu')&&!umb)L.push(['var(--fg2)','<b>ku² = kd² + τc²:</b> squares on the sides of the triangle centre – foot of S on the kn axis – S.']);
+if(on('tKc')){const kc=Math.hypot(km,ku),psi=Math.atan2(km,ku);L.push(['#639922',`<b>Casorati curvature:</b> kc = ${f(kc)} is the distance from the origin to the point (kmean, ku) of the circle; its angle from the τ axis ψ = ${deg(psi)} gives the shape index SI = (2/π)ψ = ${f(2*psi/Math.PI)}; K/kc² = −cos 2ψ = ${f(kc>0?K/(kc*kc):0)}.`])}
+if(on('tPo')&&!umb)L.push(['var(--fg)','<b>Pole</b> ((kn)s, −τc), i.e. the point S mirrored in the kn axis: with the diagram oriented like the tangent plane (slope line down, contour horizontal), a chord from the pole drawn in the direction of a line in the tangent plane meets the circle at the point of that direction (dashed: principal directions and section α). Because the τ axis points downward, the chords show the same orientation as the Dupin indicatrix.']);
+h+=L.map(([c,t])=>`<p>${D(c)}${t}</p>`).join('');
+$('iMohr').querySelector('.ib').innerHTML=sym(h+B);
+/* dupin */
+{const kcv=Math.hypot(km,ku);const rel=phi=>{let d=((phi-th)*180/Math.PI)%180;if(d<0)d+=180;return d>90?d-180:d};
+h=P('Radius in each direction of the tangent plane is 1/√|k| (scaled), viewed from above with the slope line <b>s</b> pointing down and the contour <b>c</b> to the right. Solid amber: convex directions (k &gt; 0), with the convex sectors or the interior of a convex ellipse shaded as in the sinusoid; dashed grey: concave directions (k &lt; 0); grey dashed and dotted lines: kmax and kmin directions. Bold segments with hollow points are the radius vectors of length 1/√|k| in the directions s, c, α, kmax and kmin – the shorter the segment, the stronger the curvature; in an asymptotic direction it would be infinite.');
+if(umb)h+=P(Math.abs(km)<0.005?'<b>Planar point:</b> the normal curvature is zero in all directions, so the indicatrix is undefined.':'<b>Umbilic point:</b> the indicatrix is a circle – all directions are curved equally.');
+else if(K>0.0005)h+=P(`<b>Ellipse (elliptic point):</b> all directions are ${km>0?'convex':'concave'}; the long axis lies in the direction of the smallest |k| (${Math.abs(k1)<Math.abs(k2)?'kmax':'kmin'}).`);
+else if(K<-0.0005){const a0=0.5*Math.acos(-km/ku);h+=P(`<b>Pair of conjugate hyperbolas (saddle, four branches):</b> common asymptotes (amber dashed) in the asymptotic directions at ±${deg(a0)} from kmax, i.e. ${rel(a0).toFixed(0)}° and ${rel(-a0).toFixed(0)}° from the slope line; along them the normal curvature is zero.`)}
+else h+=P('<b>Parallel lines (parabolic point):</b> one asymptotic direction with zero curvature.');
+if(!umb)h+=P(tc0?'<b>Contour torsion τc = 0:</b> the axes of the indicatrix coincide with s and c.':`<b>Contour torsion:</b> the axes of the indicatrix are rotated by θ = ${deg(mdI(th))} from the slope line, so τc = ${f(tc)} ≠ 0.`);
+h+=P(flat?'On a horizontal surface the indicatrix has the shape of contour lines just above or below the point.':'On a slope the contour lines no longer show the indicatrix – it describes the surface relative to its tangent plane, not to the horizontal (Lisle &amp; Robinson 1995).');
+$('iDupin').querySelector('.ib').innerHTML=sym(h);}
+/* tiles */
+h=P('Upper part: the basic trio and the other curvatures of the surface – they do not change with slope. Lower part: map-projected and energy quantities – they depend on slope. Colours follow the groups of the curvature system (profile, plan, twisting, combinations, gravity-invariant, principal); violet marks the section α. Hover over or tap a value for its full name and relations.');
+if(flat)h+=P('<b>Zero slope:</b> (kp)c and (kp)s (rotor) are undefined – there is no slope line or contour.');else if(Sd>=60)h+=P('<b>Steep slope:</b> τs, zss, zcc and ∇²z grow rapidly as map distances shrink, while (sin S)c tends to zero.');
+$('iTiles').querySelector('.ib').innerHTML=sym(h);}
+['k1','k2','sl','th','al','tPr','tKd','tEx','tPp','tK','tKa','tKr','tPy','tKu','tKc','tPo'].forEach(i=>$(i).addEventListener('input',draw));
+/* compact sticky controls */
+const MINI=[['k1','kmax',''],['k2','kmin',''],['sl','Slope S','°'],['th','Slope line angle θ','°'],['al','Section angle α','°']];
+const mini=$('mini');
+MINI.forEach(([id,lab,u])=>{const src=$(id),w=document.createElement('div');w.className='mr';
+w.innerHTML=`<label for="m_${id}"><span>${sym(lab)}</span><b id="m_${id}v"></b></label><input type="range" id="m_${id}" min="${src.min}" max="${src.max}" step="${src.step}" tabindex="-1">`;
+mini.appendChild(w);w.querySelector('input').addEventListener('input',e=>{src.value=e.target.value;draw()})});
+function syncMini(){MINI.forEach(([id,,u])=>{const v=$(id).value;$('m_'+id).value=v;$('m_'+id+'v').textContent=(u?v+u:f(+v))})}
+if(matchMedia('(min-width:1000px)').matches)$('iMohr').open=true;
+function graphStatic(){const g=$('gstatic');g.innerHTML='';const x0=60,x1=GW-30,xm=(x0+x1)/2,X=f=>x0+f*(x1-x0);
+ const ln=(a,b,c,d,st)=>g.appendChild(el('line',{x1:a,y1:b,x2:c,y2:d,stroke:'var(--border)','stroke-width':st||0.8}));const tx=(x,y,t,an)=>g.appendChild(el('text',{x,y,'text-anchor':an||'middle'},t));
+ ln(x0,160,x1,160);ln(x0,36,x0,284);ln(56,50,60,50,1);ln(56,270,60,270,1);
+ tx(x0,30,'k(α)');tx(54,54,'1','end');tx(54,164,'0','end');tx(54,274,'−1','end');
+ [0,.25,.5,.75,1].forEach((f,i)=>tx(X(f),314,['0°','45°','90°','135°','180°'][i]));
+ tx(xm,337,'section direction α (from kmax)');tx(xm,16,'k(α) = kmean + ku · cos 2α')}
+{const sg=$('sg'),gs=document.querySelector('.graph'),ms0=document.querySelector('.mohr svg');const gfit=()=>{const wc=gs.getBoundingClientRect().width,wm=ms0.getBoundingClientRect().width;if(!wc||!wm)return;
+ let w,gw;if(wc>=wm){w=wm;gw=680}else{w=wc;gw=680*wc/wm}sg.style.width=w+'px';if(Math.abs(gw-GW)>0.5||!$('gstatic').childNodes.length){GW=gw;sg.setAttribute('viewBox',`0 0 ${GW} 344`);graphStatic();draw()}};
+ let gp=false;const gs2=()=>{if(gp)return;gp=true;requestAnimationFrame(()=>{gp=false;gfit()})};new ResizeObserver(gs2).observe(gs);new ResizeObserver(gs2).observe(ms0);graphStatic()}
+{const sd=$('sd'),ms=document.querySelector('.mohr svg');const fit=()=>{const wd=sd.getBoundingClientRect().width,wm=ms.getBoundingClientRect().width;if(!wd||!wm)return;const r=wd/wm,h=340*r;if(Math.abs(h-DH)>0.5){DH=h;const hv=0.86*h;sd.setAttribute('viewBox',`${340-h} ${340-hv} ${2*h} ${2*hv}`);const cr=sd.querySelector('#dclip rect'),m=0.09*h;cr.setAttribute('x',340-h+m);cr.setAttribute('y',340-hv+m);cr.setAttribute('width',2*(h-m));cr.setAttribute('height',2*(hv-m));cr.setAttribute('rx',14);draw()}};let dp=false;const fs2=()=>{if(dp)return;dp=true;requestAnimationFrame(()=>{dp=false;fit()})};new ResizeObserver(fs2).observe(sd);new ResizeObserver(fs2).observe(ms)}
+{const q=c=>document.querySelector(c),mq=matchMedia('(min-width:1400px)');const V=q('.view'),Mo=q('.mohr'),Du=q('.dupin'),G=q('.graph'),Ti=q('.tiles'),A=q('.cA'),Bc=q('.cB'),W1=q('.w1'),W2=q('.w2'),W3=q('.w3');
+ const arrange=()=>{if(mq.matches){W1.append(V,Ti);W2.append(Mo);W3.append(Du,G)}else{A.append(V,Du);Bc.append(Mo,G);Bc.after(Ti)}};mq.addEventListener('change',arrange);arrange()}
+const ctrl=document.querySelector('.controls');
+new IntersectionObserver(([en])=>{const show=!en.isIntersecting&&en.boundingClientRect.top<0;mini.classList.toggle('on',show);mini.querySelectorAll('input').forEach(i=>i.tabIndex=show?0:-1)},{threshold:0}).observe(ctrl);
+let drag=null;const s3=$('s3');
+s3.addEventListener('pointerdown',e=>{e.preventDefault();drag=[e.clientX,e.clientY,yaw,pitch];s3.classList.add('drag');s3.setPointerCapture(e.pointerId)});
+s3.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();yaw=drag[2]+(e.clientX-drag[0])*0.01;pitch=Math.max(0.05,Math.min(1.3,drag[3]+(e.clientY-drag[1])*0.01));draw()});
+const end=()=>{drag=null;s3.classList.remove('drag')};
+s3.addEventListener('pointerup',end);s3.addEventListener('pointercancel',end);
+s3.addEventListener('selectstart',e=>e.preventDefault());
+{const ab=document.querySelector('.ab');ab.querySelectorAll('p:not(.ref)').forEach(p=>p.innerHTML=sym(p.innerHTML))}
+{const openA=id=>{const d=id&&document.getElementById(id);if(d&&d.tagName==='DETAILS'&&d.closest('.ab')){d.open=true;return d}return null};
+const fromHash=()=>{const d=openA(location.hash.slice(1));if(d)d.scrollIntoView()};
+addEventListener('hashchange',fromHash);fromHash()}
+
+draw();
+</script>
+</body>
+</html>
