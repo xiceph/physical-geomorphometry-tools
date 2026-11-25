@@ -27,10 +27,11 @@ The project delivers a series of independently usable components that collective
 
 Each major topic is addressed through a dedicated software package (tool) available in the following subdirectories:
 
-- [fft-tools](https://github.com/xiceph/physical-geomorphometry/tree/main/fft-tools) – A suite of tools for Fast Fourier Transform (FFT) analysis of DEMs.
-- [generalization](https://github.com/xiceph/physical-geomorphometry/tree/main/generalization) – Tool for generalizing DEMs using Quadric Error Metrics (QEM).
-- [lsp-calculator](https://github.com/xiceph/physical-geomorphometry/tree/main/lsp-calculator) – Software for the calculation of a comprehensive set of local LSPs.
-- [segmentation](https://github.com/xiceph/physical-geomorphometry/tree/main/segmentation) – Physically-based elementary land surface segmentation including workflow scripts and preprocessing tools.
+- [fft-tools](https://github.com/xiceph/physical-geomorphometry-tools/tree/main/fft-tools) – A suite of tools for Fast Fourier Transform (FFT) analysis of DEMs.
+- [generalization](https://github.com/xiceph/physical-geomorphometry-tools/tree/main/generalization) – Tool for generalizing DEMs using Quadric Error Metrics (QEM).
+- [lsp-calculator](https://github.com/xiceph/physical-geomorphometry-tools/tree/main/lsp-calculator) – Software for the calculation of a comprehensive set of local LSPs.
+- [segmentation](https://github.com/xiceph/physical-geomorphometry-tools/tree/main/segmentation) – Physically-based elementary land surface segmentation including workflow scripts and preprocessing tools.
+- [curvature-explorer](https://github.com/xiceph/physical-geomorphometry-tools/tree/main/curvature-explorer) – Interactive browser tool for the geometric meaning of land surface curvatures (normal section, Mohr circle, Dupin indicatrix, gravity-specific curvatures), with notation matched to the LSP Calculator. [Open online](https://xiceph.github.io/physical-geomorphometry-tools/curvature-explorer/).
 
 ## Usage
 
