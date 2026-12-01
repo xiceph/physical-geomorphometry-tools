@@ -10,11 +10,14 @@ This tools are part of the larger **physical-geomorphometry** project, which foc
 
 For further details, please refer to the article _Physical geomorphometry for elementary land surface segmentation and digital geomorphological mapping_ by Minár et al. (2024)[^1].
 
-The procedure consists of two steps:
+The procedure consists of three steps:
 1. **Calculating the land surface parameters for segmentation**:
    A python script `process_dem.py` takes a DEM raster and generates LSPs optimized for elementary land surface segmentation.
+2. **Selection of optimal Scale Parameters (SP) for segmentation**:
+   A python script `analyse_SP.py` takes the LSPs, uses an eCognition Server running in a Docker container to run step-20 and step-5 multiresolution segmentations, and runs `LV_analysis.py` to perform Local Variance (LV) analysis and select optimal SP values.
 3. **Performing the elementary land surface segmentation**:
    A python script `segment_dem.py` takes the LSPs and uses an eCognition Server running in a Docker container to perform elementary land surface segmentation and export the results as a shapefile.
+
 
 ### Prerequisites
 
@@ -43,7 +46,70 @@ This script performs the following actions:
 python process_dem.py /path/to/your/input_dem.tif
 ```
 
-#### Step 2: Perform elementary land surface segmentation
+#### Step 2: Optimize SP for segmentation
+
+**Script:** `analyse_SP.py`
+
+This script orchestrates the 6-step Scale Parameter optimization workflow inside `analyse_sp()`:
+-   Run SP step-20 multiresolution segmentation in Cognition Docker (SP 5 to 505, step 20).
+-   Process step-20 CSVs into Excel file, calculate additional metrics and detect the **knee SP** (where the steep LV rise begins to level off).
+-   Plot step-20 LV/ROC curve with  the `Knee SP` threshold line.
+-   Run SP step-5 multiresolution segmentation in Cognition Docker (SP `Knee SP` to 505, step 5).
+-   Process step-5 CSVs into Excel file.
+-   Run `LV_analysis.py` to analyze Excel file, selects optimal SP candidates, selects 3 optimal SPs, and plots step-5 LV/ROC curve with the optimal SPs.
+
+#### Usage
+
+```bash
+python analyse_SP.py --LSP-dir /path/to/LSP/for_seg
+```
+
+##### Key Arguments (`analyse_SP.py`)
+
+| Argument | Description |
+| :--- | :--- |
+| `-i`, `--LSP-dir` | **(Required)** Directory containing input LSP rasters (an `SP` subfolder is created inside). |
+| `--results-dir` | Server directory for eCognition Docker outputs (default: `/mnt/Data/eCognition/results/SP_test/SP`). |
+| `--ecognition-root` | Server path mapped to `/mnt` in the eCognition container (default: `/mnt/Data/eCognition`). |
+| `--container-name` | Name of the eCognition Docker container (default: `ecognition-cle`). |
+| `-o`, `--output` | Output Excel path for final `LV_analysis` results (default: `<LSP_dir>/SP/LV_test_step5_analysis.xlsx`). |
+| `--output-graph` | Output PNG path for final `LV_analysis` plot (default: `<LSP_dir>/SP/LV_test_step5_analysis.png`). |
+| `--skip-ecognition` | Skip eCognition Docker commands and process existing `step20`/`step5` CSV files. |
+| `--keep-csv` | Keep temporary CSV files in `<LSP_dir>/SP/` after merging into Excel. |
+| `--min-stable-len` | Minimum consecutive levels for stable plateau/dip in step-5 analysis (default: `3`). |
+| `--min-distance`, `-d` | Minimum SP distance between selected optimums (default: `50.0`). |
+
+---
+
+#### Standalone SP Analysis (`LV_analysis.py`)
+
+**Script:** `LV_analysis.py`
+
+`LV_analysis.py` performs Scale Parameter analysis, optimum selection, Excel export, and plotting. It is called automatically in `analyse_SP.py`, or can be run standalone:
+
+-   Identify plateaus and dips in LV curve, select and classify candidate SP levels (primary optimum, secondary optimum, low dip, noise/plateau, noise/dip).
+-   Selects up to 3 optimums (1 Primary + up to 2 Secondary) separated by `--min-distance` (default `50.0`), supplementing from provisional/noise candidates if needed.
+-   Prints candidate and selected-optimum summaries to the console, optionally writes an Excel workbook (`-o`), and optionally generates a plot (`--plot`) showing `LV`, `ROC` and optimum SP candidates.
+
+##### Key Arguments (`LV_analysis.py`)
+
+| Argument | Description |
+| :--- | :--- |
+| `-f`, `--file` | Input Excel file (default: `LV_test_step5.xlsx`). |
+| `-s`, `--sheet` | Sheet name to analyze (default: `LV`). |
+| `-o`, `--output` | Output Excel file path (saves analyzed sheet and `Selected_Optima` sheet). |
+| `--flat-dlv` | Threshold for flat `dLV` (default: `1.0`). |
+| `--flat-roc` | Threshold for flat `ROC` (default: `0.2`). |
+| `--dip-low-m` | Threshold for provisional low dips (default: `-1.0`). |
+| `--min-stable-len` | Minimum consecutive levels for stable plateau/dip (default: `2`; `3` recommended for step 5). |
+| `--fallback-plateau-end` / `--no-fallback-plateau-end` | Fallback to last feature level if no negative `M` (default: `True`). |
+| `--min-distance`, `-d` | Minimum SP distance between selected optimums (default: `50.0`). |
+| `--max-optima` | Maximum number of optimums to select (default: `3`). |
+| `--plot` | Generate and save the LV + ROC analysis plot. |
+| `--plot-output` | Custom output PNG path (implies `--plot`). |
+
+
+#### Step 3: Perform elementary land surface segmentation
 
 **Script:** `segment_dem.py`
 
@@ -93,7 +159,27 @@ This command calculates LSPs for elementary land surface segmentation using DEM,
 ```bash
 python3 process_dem.py dem.tif
 ```
-#### 2. Perform elementary land surface segmentation.
+#### 2. Optimize Scale Parameter (SP) for segmentation.
+
+Run the full SP optimization workflow (step 20 + knee detection + step 5 + `LV_analysis.py`) using LSP rasters in `/path/to/sample_project/LSP/for_seg`:
+
+```bash
+python3 analyse_SP.py --LSP-dir /path/to/sample_project/LSP/for_seg
+```
+
+If eCognition step-20 and step-5 CSV files have already been generated (stored in `step20/` and `step5/` subdirectories), run with `--skip-ecognition`:
+
+```bash
+python3 analyse_SP.py --LSP-dir /path/to/sample_project/LSP/for_seg --skip-ecognition
+```
+
+To run `LV_analysis.py` standalone on an existing step-5 Excel file and generate the LV/ROC plot:
+
+```bash
+python3 LV_analysis.py -f LV_test_step5.xlsx --min-stable-len 3 -o LV_test_step5_analysis.xlsx --plot
+```
+
+#### 3. Perform elementary land surface segmentation.
 
 This command executes elementary land surface segmentation based on predefined import template and predefined ruleset, with scale parameter 150. It uses Trimble eCognition server via command-line engine in docker container. The final shapefile is saved in directory `/mnt/results/sample_project`.
 
