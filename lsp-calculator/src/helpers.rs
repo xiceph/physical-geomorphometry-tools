@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
-// Loads a configuration value from `app.config` for a given key.
+/// Value of `key_to_find` from `app.config` in the working directory (`key = value` lines).
 pub fn load_config_value(key_to_find: &str) -> Option<String> {
     let config_path = Path::new("app.config");
     if !config_path.exists() {

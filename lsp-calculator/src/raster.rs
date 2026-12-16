@@ -1,15 +1,8 @@
+//! In-memory raster grid and its georeferencing parameters.
+
 use gdal::raster::{RasterBand, ResampleAlg, Buffer};
 
-pub trait NodataComparable {
-  fn is_nodata(&self, nodata: f64) -> bool;
-}
-
-impl NodataComparable for f32 {
-  fn is_nodata(&self, nodata: f64) -> bool {
-    *self as f64 == nodata
-  }
-}
-
+/// Size, origin, cell size and NoData value of a raster.
 #[derive(Debug, Clone, Copy)]
 pub struct RasterParams {
   pub width: usize,
@@ -21,12 +14,12 @@ pub struct RasterParams {
 }
 
 impl RasterParams {
-  // Method to check if a value is a NoData value
+  /// Whether `value` is the NoData value.
   pub fn is_nodata(&self, value: f64) -> bool {
     value == self.nodata
   }
 
-  // Get a y coordinate
+  /// y coordinate of the centre of row `row_index`.
   pub fn get_row_y(&self, row_index: usize) -> Option<f64> {
     if row_index < self.height {
       let y = self.origin[1] + (row_index as f64 + 0.5) * self.resolution[1];
@@ -37,6 +30,7 @@ impl RasterParams {
   }
 }
 
+/// Two-dimensional grid stored row by row.
 pub struct Grid<T> {
   params: RasterParams,
   data: Vec<Vec<T>>,
@@ -51,9 +45,8 @@ impl<T: Clone> Clone for Grid<T> {
   }
 }
 
-impl<T: PartialEq + Clone + NodataComparable> Grid<T> {
-
-  // Create a new two-dimensional grid from RasterParams with a specified initial value
+impl<T: Clone> Grid<T> {
+  /// New grid of the given size filled with `initial_value`.
   pub fn from_params(params: RasterParams, initial_value: T) -> Self {
     let mut data = Vec::with_capacity(params.height);
     for _ in 0..params.height {
@@ -63,7 +56,7 @@ impl<T: PartialEq + Clone + NodataComparable> Grid<T> {
     Grid { params, data }
   }
 
-  // Set the value at a specific row and column
+  /// Sets one cell; indices outside the grid are ignored.
   pub fn set_item(&mut self, row_index: usize, col_index: usize, value: T) {
     if let Some(row) = self.data.get_mut(row_index) {
       if let Some(cell) = row.get_mut(col_index) {
@@ -72,21 +65,14 @@ impl<T: PartialEq + Clone + NodataComparable> Grid<T> {
     }
   }
 
-  // Get a reference to a row in the grid
+  /// One row of the grid, `None` outside the grid.
   pub fn get_row(&self, row_index: usize) -> Option<&Vec<T>> {
     self.data.get(row_index)
   }
-
-  // Retrieve the grid parameters
-  pub fn params(&self) -> &RasterParams {
-    &self.params
-  }
-
 }
 
 impl Grid<f32> {
-
-  // Load data from Gdal RasterBand
+  /// Reads a GDAL raster band into a grid.
   pub fn from_raster_band(params: RasterParams, rasterband: &RasterBand) -> Result<Self, String> {
 
     let (width, height) = rasterband.size();
@@ -98,7 +84,6 @@ impl Grid<f32> {
     .map_err(|e| format!("Failed to read data: {}", e))
     .expect("Failed to read data");
 
-    // Initialize Grid with data read from rasterband
     let mut grid_data = Vec::with_capacity(params.height);
     for row in 0..params.height {
       let mut row_data = Vec::with_capacity(params.width);
@@ -109,13 +94,10 @@ impl Grid<f32> {
       grid_data.push(row_data);
     }
 
-    Ok(Grid {
-      params,
-        data: grid_data,
-    })
+    Ok(Grid { params, data: grid_data })
   }
 
-  // Convert grid data to GDAL buffer
+  /// Copies the grid into a GDAL buffer for writing.
   pub fn to_gdal_buffer(&self) -> Result<Buffer<f32>, String> {
 
     let size = (self.params.width, self.params.height);

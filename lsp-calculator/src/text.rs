@@ -1,7 +1,6 @@
 use console::{style, Emoji};
 
 pub static CHECK: Emoji<'static, 'static> = Emoji("✓", "+");
-pub static CROSS: Emoji<'static, 'static> = Emoji("✗", "x");
 pub static ARROW: Emoji<'static, 'static> = Emoji("▶", ">");
 
 pub fn check_icon() -> String {
@@ -26,6 +25,11 @@ pub fn warning<T: AsRef<str>>(text: T) -> String {
 
 pub fn success<T: AsRef<str>>(text: T) -> String {
     style(text.as_ref()).green().to_string()
+}
+
+/// Eye-catching label (bold green), used for the current mode in help.
+pub fn badge<T: AsRef<str>>(text: T) -> String {
+    style(text.as_ref()).green().bold().to_string()
 }
 
 pub fn highlight<T: AsRef<str>>(text: T) -> String {
