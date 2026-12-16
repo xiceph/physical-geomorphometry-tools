@@ -223,11 +223,12 @@ checksum = "4ec2a862134d2a7d32d7983ddcdd1c4923530833c9f2ea1a44fc5fa473989058"
 
 [[package]]
 name = "lsp_calculator"
-version = "1.1.1"
+version = "1.2.0"
 dependencies = [
  "clap",
  "console",
  "gdal",
+ "gdal-sys",
  "nalgebra",
  "num_cpus",
  "rand",

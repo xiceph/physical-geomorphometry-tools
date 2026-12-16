@@ -2,7 +2,7 @@
 name = "lsp_calculator"
 description = "Tool for calculating Land Surface Parameters from an elevation raster."
 readme = "README.md"
-version = "1.1.1"
+version = "1.2.0"
 rust-version = "1.87.0"
 authors = [
     "Richard Feciskanin <richard.feciskanin@uniba.sk>",
@@ -12,10 +12,9 @@ edition = "2021"
 license = "MIT"
 repository = "https://github.com/xiceph/physical-geomorphometry-tools/tree/main/lsp-calculator"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
 [dependencies]
 gdal = "0.18"
+gdal-sys = "0.11"
 clap = "4.5"
 num_cpus = "1.16"
 rand = "0.8"
@@ -30,5 +29,3 @@ lto = true
 panic = "abort"
 codegen-units = 1
 
-[target.x86_64-pc-windows-msvc]
-rustflags = ["-C", "target-feature=+crt-static"]
