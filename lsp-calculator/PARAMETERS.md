@@ -497,7 +497,7 @@ Energy that maintains the gravity-driven flow; the work of the downslope gravity
 PES = LGE_{unit} \cdot {}_{ds}z_s = LGE_{unit} \cdot \sin S = LGE_{unit} \cdot \frac{\sqrt{z_x^2 + z_y^2}}{\sqrt{1 + z_x^2 + z_y^2}}
 ```
 
-#### Projected basic flow energy – _$PES_{proj}$_
+#### Projected basic flow energy – $`PES_{proj}`$
 
 The same energy per unit map distance.
 
@@ -517,7 +517,7 @@ Change of the basic flow energy along the surface slope line (acceleration or de
 AE = LGE_{unit} \cdot {}_{ds}z_{ss} = LGE_{unit} \cdot (k_n)_s \cos S = - LGE_{unit} \cdot \frac{z_{xx} z_x^2 + 2z_{xy} z_x z_y + z_{yy} z_y^2}{(z_x^2 + z_y^2) (1 + z_x^2 + z_y^2)^2}
 ```
 
-#### Partially projected acceleration energy – _$AE_{pp}$_
+#### Partially projected acceleration energy – $`AE_{pp}`$
 
 Change of the basic flow energy per unit map distance.
 
@@ -525,7 +525,7 @@ Change of the basic flow energy per unit map distance.
 AE_{pp} = LGE_{unit} \cdot (k_n)_s = - LGE_{unit} \cdot \frac{z_{xx} z_x^2 + 2z_{xy} z_x z_y + z_{yy} z_y^2}{(z_x^2 + z_y^2) \sqrt{(1 + z_x^2 + z_y^2)^3}}
 ```
 
-#### Fully projected acceleration energy – _$AE_{proj}$_
+#### Fully projected acceleration energy – $`AE_{proj}`$
 
 Acceleration energy by the second derivative of elevation with respect to the map distance.
 
@@ -544,7 +544,7 @@ CE1 = - LGE_{unit} \cdot {}_{ds}z_{cc} = - LGE_{unit} \cdot \sin S \cdot (k_g)_c
 ```math
 CE1 = LGE_{unit} \cdot \frac{z_{xx} z_y^2 - 2z_{xy} z_x z_y + z_{yy} z_x^2}{(z_x^2 + z_y^2)(1 + z_x^2 + z_y^2)}
 ```
-#### Partially projected concentration energy, first-order term – _$CE1_{pp}$_
+#### Partially projected concentration energy, first-order term – $`CE1_{pp}`$
 
 The same per unit map length (Minár et al., 2020, 2024).
 
@@ -552,7 +552,7 @@ The same per unit map length (Minár et al., 2020, 2024).
 CE1_{pp} = - LGE_{unit} \cdot \sin S \cdot (k_p)_c = - LGE_{unit} \cdot (k_n)_c = LGE_{unit} \cdot \frac{z_{xx} z_y^2 - 2z_{xy} z_x z_y + z_{yy} z_x^2}{(z_x^2 + z_y^2) \sqrt{1 + z_x^2 + z_y^2}}
 ```
 
-#### Fully projected concentration energy, first-order term – _$CE1_{proj}$_
+#### Fully projected concentration energy, first-order term – $`CE1_{proj}`$
 
 Concentration energy by the second contour derivative of elevation with respect to the map distance.
 
@@ -572,7 +572,7 @@ CE2 = - LGE_{unit} \cdot (k_g)_c \cdot {}_{ds}z_{ss} = - LGE_{unit} \cdot K_a \c
 CE2 = - LGE_{unit} \cdot \frac{(z_{xx} z_y^2 - 2z_{xy} z_x z_y + z_{yy} z_x^2)(z_{xx} z_x^2 + 2z_{xy} z_x z_y + z_{yy} z_y^2)}{\sqrt{(1 + z_x^2 + z_y^2)^5} \sqrt{(z_x^2 + z_y^2)^5}}
 ```
 
-#### Partially projected concentration energy, second-order term – _$CE2_{pp}$_
+#### Partially projected concentration energy, second-order term – $`CE2_{pp}`$
 
 The same per unit map length.
 
@@ -580,7 +580,7 @@ The same per unit map length.
 CE2_{pp} = - LGE_{unit} \cdot (k_p)_c \cdot {}_{ds}z_{ss} = - LGE_{unit} \cdot K_a \cot S = - LGE_{unit} \cdot \frac{(z_{xx} z_y^2 - 2z_{xy} z_x z_y + z_{yy} z_x^2)(z_{xx} z_x^2 + 2z_{xy} z_x z_y + z_{yy} z_y^2)}{(1 + z_x^2 + z_y^2)^2 \sqrt{(z_x^2 + z_y^2)^5}}
 ```
 
-#### Fully projected concentration energy, second-order term – _$CE2_{proj}$_
+#### Fully projected concentration energy, second-order term – $`CE2_{proj}`$
 
 The projected contour curvature multiplied by the fully projected acceleration term ${}_{dl}z_{ss}$.
 
@@ -596,7 +596,7 @@ Change of the basic flow energy in the contour direction (gravity-discordant def
 TE = LGE_{unit} \cdot |{}_{ds}z_{sc}| = LGE_{unit} \cdot |\tau_c| \cdot \cos S = LGE_{unit} \cdot \left| \frac{z_x z_y (z_{xx} - z_{yy}) - z_{xy} (z_x^2 - z_y^2)}{(z_x^2 + z_y^2) \sqrt{(1 + z_x^2 + z_y^2)^3}} \right|
 ```
 
-#### Partially projected torsion energy – _$TE_{pp}$_
+#### Partially projected torsion energy – $`TE_{pp}`$
 
 Torsion energy by the contour torsion itself.
 
@@ -604,7 +604,7 @@ Torsion energy by the contour torsion itself.
 TE_{pp} = LGE_{unit} \cdot |\tau_c| = LGE_{unit} \cdot \left| \frac{z_x z_y (z_{xx} - z_{yy}) - z_{xy} (z_x^2 - z_y^2)}{(z_x^2 + z_y^2) (1 + z_x^2 + z_y^2)} \right|
 ```
 
-#### Fully projected torsion energy – _$TE_{proj}$_
+#### Fully projected torsion energy – $`TE_{proj}`$
 
 Change of the projected flow energy ($\tan S$) in the contour direction.
 
@@ -612,7 +612,7 @@ Change of the projected flow energy ($\tan S$) in the contour direction.
 TE_{proj} = LGE_{unit} \cdot |{}_{dl}z_{sc}| = LGE_{unit} \cdot \frac{|\tau_c|}{\cos^2 S} = LGE_{unit} \cdot \left| \frac{z_x z_y (z_{xx} - z_{yy}) - z_{xy} (z_x^2 - z_y^2)}{(z_x^2 + z_y^2)} \right|
 ```
 
-#### PES excess – _$PES_e$_
+#### PES excess – $`PES_e`$
 
 Net change of the flow energy from the partially projected acceleration and first-order concentration energies (Minár et al., 2020, 2024).
 
@@ -624,7 +624,7 @@ PES_e = AE_{pp} + CE1_{pp} = LGE_{unit} \left( (k_n)_s - (k_n)_c \right) = LGE_{
 PES_e = LGE_{unit} \left( \frac{z_{xx} z_y^2 - 2z_{xy} z_x z_y + z_{yy} z_x^2}{(z_x^2 + z_y^2) \sqrt{1 + z_x^2 + z_y^2}} - \frac{z_{xx} z_x^2 + 2z_{xy} z_x z_y + z_{yy} z_y^2}{(z_x^2 + z_y^2) \sqrt{(1 + z_x^2 + z_y^2)^3}} \right)
 ```
 
-#### Fully 3-D PES excess – _$PES_{e3}$_
+#### Fully 3-D PES excess – $`PES_{e3}`$
 
 Net change of the flow energy from the fully 3-D acceleration and first-order concentration energies.
 
@@ -644,7 +644,7 @@ Potential Energy of Surface for Diffusion, by the mean curvature (Minár et al.,
 PESD = LGE_{unit} \cdot 2 k_{mean} = - LGE_{unit} \cdot \frac{(1 + z_y^2) z_{xx} - 2 z_{xy} z_x z_y + (1 + z_x^2) z_{yy}}{\sqrt{(1 + z_x^2 + z_y^2)^3}}
 ```
 
-#### Fully 3-D diffusion energy – _$PESD_3$_
+#### Fully 3-D diffusion energy – $`PESD_3`$
 
 Diffusion energy by the Laplace–Beltrami operator of elevation on the surface $\Sigma$ (the 3-D counterpart of $\nabla^2 z$).
 
@@ -656,7 +656,7 @@ PESD_3 = LGE_{unit} \cdot \nabla_{\Sigma} z = LGE_{unit} \left( {}_{ds}z_{ss} + 
 PESD_3 = - LGE_{unit} \cdot \frac{(1 + z_y^2) z_{xx} - 2 z_{xy} z_x z_y + (1 + z_x^2) z_{yy}}{(1 + z_x^2 + z_y^2)^2}
 ```
 
-#### Fully projected diffusion energy – _$PESD_{proj}$_
+#### Fully projected diffusion energy – $`PESD_{proj}`$
 
 Diffusion energy by the elevation laplacian.
 
@@ -683,7 +683,7 @@ Change of the acceleration energy along the surface slope line.
 AVE = LGE_{unit} \cdot {}_{ds}z_{sss} = - LGE_{unit} \cdot \frac{MP(E z_x + F z_y) + 2L^2 (1 + 3M)}{\sqrt{M^5} \sqrt{P^7}}
 ```
 
-#### First term of concentration variation energy along the surface slope line – _$CVE1_s$_
+#### First term of concentration variation energy along the surface slope line – $`CVE1_s`$
 
 Change of the concentration energy $CE1$ along the surface slope line.
 
@@ -695,7 +695,7 @@ CVE1_s = - LGE_{unit} \cdot \frac{d\left((k_n)_c \cos S\right)}{ds} = - LGE_{uni
 CVE1_s = - LGE_{unit} \cdot \frac{z_x \left( K(2NP + MN) - BMP \right) - z_y \left( CMP - K(2OP + MO) \right) - KLM}{\sqrt{M^5} \sqrt{P^5}}
 ```
 
-#### Partially projected first term of concentration variation energy along the slope line – _$CVE1_{s,pp}$_
+#### Partially projected first term of concentration variation energy along the slope line – $`CVE1_{s,pp}`$
 
 Change of the normal contour curvature along the slope line per unit map distance.
 
@@ -703,7 +703,7 @@ Change of the normal contour curvature along the slope line per unit map distanc
 CVE1_{s,pp} = - LGE_{unit} \cdot (k_n)_{cs} = - LGE_{unit} \cdot \frac{z_x \left( K(2NP + MN) - BMP \right) - z_y \left( CMP - K(2OP + MO) \right)}{\sqrt{P^3} \sqrt{M^5}}
 ```
 
-#### First term of concentration variation energy along the contour – _$CVE1_c$_
+#### First term of concentration variation energy along the contour – $`CVE1_c`$
 
 Magnitude of the change of the concentration energy $CE1$ along the contour.
 
@@ -715,7 +715,7 @@ CVE1_c = LGE_{unit} \cdot \left| \frac{d\left((k_n)_c \cos S\right)}{dc} \right|
 CVE1_c = LGE_{unit} \cdot \left| \frac{z_y \left( BMP - K(2NP + MN)\right) - z_x \left( CMP - K(2OP + MO) \right) - KTM}{\sqrt{M^5} \, P^2} \right|
 ```
 
-#### Partially projected first term of concentration variation energy along the contour – _$CVE1_{c,pp}$_
+#### Partially projected first term of concentration variation energy along the contour – $`CVE1_{c,pp}`$
 
 Magnitude of the change of normal contour curvature $(k_n)_{cc}$ along the contour (Minár et al., 2013)[^3].
 
@@ -723,7 +723,7 @@ Magnitude of the change of normal contour curvature $(k_n)_{cc}$ along the conto
 CVE1_{c,pp} = LGE_{unit} \cdot |(k_n)_{cc}| = LGE_{unit} \cdot \left| \frac{z_y \left( BMP - K(2NP + MN)\right) - z_x \left( CMP - K(2OP + MO) \right)}{\sqrt{P^3} \sqrt{M^5}} \right|
 ```
 
-#### Second term of concentration variation energy along the surface slope line – _$CVE2_s$_
+#### Second term of concentration variation energy along the surface slope line – $`CVE2_s`$
 
 Change of the second-order concentration energy $CE2$ along the surface slope line. Unit $kJ \cdot m^{-1}$.
 
@@ -731,7 +731,7 @@ Change of the second-order concentration energy $CE2$ along the surface slope li
 CVE2_s = - LGE_{unit} \cdot \frac{d\left(K_a \cot S \cos S\right)}{ds} = LGE_{unit} \cdot \frac{MP\left(L(B z_x + C z_y) + K(E z_x + F z_y)\right) + K L^2 (5 + 10M)}{M^4 P^4}
 ```
 
-#### Partially projected second term of concentration variation energy along the slope line – _$CVE2_{s,pp}$_
+#### Partially projected second term of concentration variation energy along the slope line – $`CVE2_{s,pp}`$
 
 Change of $K_a \cot S$ along the slope line per unit map distance. Unit $kJ \cdot m^{-1}$.
 
@@ -743,7 +743,7 @@ CVE2_{s,pp} = - LGE_{unit} \cdot \frac{d(K_a \cot S)}{dl} = LGE_{unit} \cdot \fr
 
 Computed in the `energy` mode; they do not depend on $\rho$ and $g$. Both express an energy as a percentage of the basic flow energy $PES$ (Minár et al., 2024).
 
-### Index of Slope Energy Disequilibrium – _$ISED$_
+### Index of Slope Energy Disequilibrium – $`ISED`$
 
 Local percentage increase or decrease of $PES$ due to land surface curvature, after Minár et al. (2024).
 
@@ -751,7 +751,7 @@ Local percentage increase or decrease of $PES$ due to land surface curvature, af
 ISED = 50 \cdot \frac{k_d}{\sin S}
 ```
 
-### Index of Gravity Discordant Energy Disequilibrium – _$IGDED$_
+### Index of Gravity Discordant Energy Disequilibrium – $`IGDED`$
 
 Gravity-discordant (torsional) change of $PES$ relative to $PES$, i.e. $100 \cdot TE / PES$; equal to the absolute geodesic slope line curvature in %.
 
