@@ -10,6 +10,8 @@ Derivatives along the slope line are taken downslope. The prefix $dl$ denotes a 
 
 **Sign convention.** Following Minár et al. (2020)[^1], curvatures and the derivatives built from them are positive on convex forms. Elevation is therefore differentiated as a descent: ${}_{ds}z_s = \sin S$ and ${}_{dl}z_s = \tan S$ are non-negative, and the higher derivatives have the opposite sign to the ordinary derivatives of $z$, e.g. $\nabla^2 z = -(z_{xx} + z_{yy})$. The symbols $d^2z/ds^2$ and $d^3z/ds^3$ in the parameter titles denote ${}_{ds}z_{ss}$ and ${}_{ds}z_{sss}$ in this sense.
 
+**Horizontal surface.** Where the fitted surface is exactly horizontal ($\tan^2 S < 10^{-20}$), the slope line and contour directions are undefined. All gravity-specific parameters (curvatures, their changes and the energies built from them) are then set to 0 instead of being undefined; gravity-invariant curvatures ($k_{max}$, $k_{min}$, $K$, $k_{mean}$, $k_u$, $k_C$, $\nabla^2 z$) are computed as usual. $ISED$ and $IGDED$ are written as NoData where $\sin S \le 10^{-5}$.
+
 ## First-Order Parameters
 
 Local first-order geomorphometric characteristics are those that can be defined using directional derivatives at a point, and their definition relies solely on the first partial derivatives of the elevation field $z_x$, $z_y$.
@@ -67,6 +69,8 @@ Local second-order geomorphometric characteristics are defined by both the first
 **Land surface curvatures** (LSC) represent a somewhat heterogeneous set of second-order geomorphometric characteristics, expressing curvature in different ways. A thorough analysis of this set of characteristics, in terms of their definition, calculation, and interpretation, was conducted in the work of Minár et al. (2020)[^1]. Here, we build on the latest version of this system.
 
 ![LSC](./LSC_github.png)
+
+**Interactive explanation.** The geometric meaning of the curvatures and the relations between them (normal section, Mohr circle, Dupin indicatrix, gravity-specific curvatures) can be explored in the [Land-surface curvature explorer](https://xiceph.github.io/physical-geomorphometry-tools/curvature-explorer/), which uses the notation and grouping of this list ([description](../curvature-explorer/)).
 
 ### Normal slope line (profile) curvature – (_k<sub>n</sub>_)_<sub>s</sub>_
 
@@ -284,12 +288,12 @@ Mean of all normal curvatures. Measure of diffusion energy (potential local ener
 k_{\text{mean}} = \frac{(k_n)_s + (k_n)_c}{2} = \frac{k_{\text{max}} + k_{\text{min}}}{2}
 ```
 
-### Casorati curvature – _k<sub>c</sub>_
+### Casorati curvature – _k<sub>C</sub>_
 
 Measure of general curvedness of a surface, regardless of the sign of curvature (general nonlinearity) and integral expression of energies of all curvatures.
 
 ```math
-k_c = \sqrt{\frac{k_{\text{max}}^2 + k_{\text{min}}^2}{2}}
+k_C = \sqrt{\frac{k_{\text{max}}^2 + k_{\text{min}}^2}{2}}
 ```
 
 ## Third-Order Parameters
@@ -664,7 +668,7 @@ PESD_{proj} = LGE_{unit} \cdot \nabla^2 z = LGE_{unit} \cdot ({}_{dl}z_{ss} + {}
 Integral Potential Energy of Surface Curvature: an estimate of the absolute value of the cumulative energy impact of all curvatures, expressed by the Casorati curvature.
 
 ```math
-IPESC = LGE_{unit} \cdot 2 k_c = LGE_{unit} \cdot 2 \sqrt{\frac{k_{max}^2 + k_{min}^2}{2}}
+IPESC = LGE_{unit} \cdot 2 k_C = LGE_{unit} \cdot 2 \sqrt{\frac{k_{max}^2 + k_{min}^2}{2}}
 ```
 
 ### Third-Order Energies

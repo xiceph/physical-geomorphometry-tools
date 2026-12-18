@@ -197,7 +197,7 @@ You can choose one or more specific parameters to calculate using the following 
 - `--kgc`: Geodesic contour curvature
 - `--kps`: Projected slope line curvature
 - `--kgs`: Geodesic slope line curvature
-- `--sins_c`: Contour change of sine of slope
+- `--sins_c`: Contour change of sine of slope (named `--sin_sc` before version 1.2.0)
 - `--kd`: Difference curvature
 - `--ka`: Total accumulation curvature
 - `--ka_cots`: Second-order convergence term Ka·cot S
@@ -250,7 +250,7 @@ All energies are the unit local geomorphic energy $LGE_{unit} = \rho \cdot g$ mu
 
 ### Physical Constants
 
-- `-r, --density, --rho <value|raster>`: Material density $\rho$ in $t \cdot m^{-3}$ (numerically equal to the density relative to water). Either a number (e.g. `2.65` for siliceous rocks) or a path to a density raster with the same number of rows and columns as the DEM. Default is `1.0` (water).
+- `-r, --density, --rho <value|raster>`: Material density $\rho$ in $t \cdot m^{-3}$ (numerically equal to the density relative to water). Either a number (e.g. `2.65` for siliceous rocks) or a path to a density raster with the same number of rows and columns as the DEM. Default is `1.0` (water). Cells where the density raster is NoData are written as NoData.
 - `-g, --gravity <value>`: Acceleration due to gravity $g$ in $m \cdot s^{-2}$. Default is `9.80665` (standard gravity on Earth).
 
 ### Batch Selection of Parameters
